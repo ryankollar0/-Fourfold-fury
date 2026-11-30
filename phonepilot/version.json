@@ -1,10 +1,10 @@
 {
-  "versionCode": 16,
-  "versionName": "2.5",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.5.apk",
-  "apkSha256": "bfbaecacd9108760edeb96ea293c7323296990de1218d37505df3e142efc034a",
-  "apkSize": 18866896,
-  "notes": "PhonePilot 2.5: make websites and simple apps by voice (save, share, install, edit by voice). Background/theme/voice commands are never mistaken for edits.",
+  "versionCode": 17,
+  "versionName": "2.6",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.6.apk",
+  "apkSha256": "bfe0dd895d42285255e541488baaa3985def33ae3335df0415cbe29b7b04035d",
+  "apkSize": 18908049,
+  "notes": "2.6: Email cleanup. Say \"clean my email\": PhonePilot sorts your inbox into keep vs could-go-to-Trash with a reason for each, and never deletes without your OK (voice, review screen or notification button). Deleting = moved to Trash, with Undo. Optional daily check, and opt-in Auto-delete junk (off by default).",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
