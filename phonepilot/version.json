@@ -1,10 +1,10 @@
 {
-  "versionCode": 19,
-  "versionName": "2.8",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.8.apk",
-  "apkSha256": "2209409cca7bdc86fc24e05f6716ea71c42e23782fc4977986ea76a40b270915",
-  "apkSize": 21664908,
-  "notes": "2.8: battery (low-power listening, screen-off rest, eco mode, Battery card) + polish",
+  "versionCode": 20,
+  "versionName": "2.9",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.9.apk",
+  "apkSha256": "ef261ccb927c36cd058a93b107e19b9c40807606ac8910d11d61dd3656f478b4",
+  "apkSize": 21669004,
+  "notes": "Talk back fixed: one 'Talk back (spoken replies)' setting for the app, bubble, floating face and background answers; Test talk back button; 'talk back on/off', 'stop talking back', 'mute replies' understood everywhere; TalkBack screen reader friendly (labels, live chat log, its voice never wakes PhonePilot).",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
