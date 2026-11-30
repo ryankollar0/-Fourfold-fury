@@ -1,10 +1,10 @@
 {
-  "versionCode": 15,
-  "versionName": "2.4",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.4.apk",
-  "apkSha256": "bba2d053816bd56c039ad35e1c6b58b87e7cf92e98572342d278a45a0b6b7891",
-  "apkSize": 18817545,
-  "notes": "2.4: polish pass \u2014 clip voice tuned on two sentences with honest held-out score, In use badge, bubble and talking face stay clear of settings and file picker, smoother singing (portamento, vibrato, timing), fewer repeated replies, low-memory handling, crash guard ignores force-stops.",
+  "versionCode": 16,
+  "versionName": "2.5",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.5.apk",
+  "apkSha256": "bfbaecacd9108760edeb96ea293c7323296990de1218d37505df3e142efc034a",
+  "apkSize": 18866896,
+  "notes": "PhonePilot 2.5: make websites and simple apps by voice (save, share, install, edit by voice). Background/theme/voice commands are never mistaken for edits.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
