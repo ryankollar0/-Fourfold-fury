@@ -1,10 +1,10 @@
 {
-  "versionCode": 20,
-  "versionName": "2.9",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/PhonePilot-2.9.apk",
-  "apkSha256": "ef261ccb927c36cd058a93b107e19b9c40807606ac8910d11d61dd3656f478b4",
-  "apkSize": 21669004,
-  "notes": "Talk back fixed: one 'Talk back (spoken replies)' setting for the app, bubble, floating face and background answers; Test talk back button; 'talk back on/off', 'stop talking back', 'mute replies' understood everywhere; TalkBack screen reader friendly (labels, live chat log, its voice never wakes PhonePilot).",
+  "versionCode": 21,
+  "versionName": "2.10",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.10.apk",
+  "apkSha256": "d01cbbc0fb9eeab5e9e4b2bc88c3d414c28f2d8a280c40f93a75303a050ef668",
+  "apkSize": 21673100,
+  "notes": "PhonePilot is now called Wonder Assistant. It updates in place and keeps all your settings and data. \u201cHey Pilot\u201d still works, and you can also say \u201cHey Wonder\u201d or \u201cWonder Assistant\u201d.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
