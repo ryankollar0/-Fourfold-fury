@@ -1,5 +1,5 @@
 /* Wonder Assistant iOS service worker — caches the app shell for offline use. */
-var CACHE = 'wonder-ios-v3';
+var CACHE = 'wonder-ios-v4';
 var SHELL = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ var SHELL = [
   './js/talk.js',
   './js/cloud.js',
   './js/web.js',
+  './js/mind.js',
   './js/skills.js',
   './js/camera.js',
   './js/app.js'

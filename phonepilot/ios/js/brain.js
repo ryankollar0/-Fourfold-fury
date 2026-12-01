@@ -613,7 +613,9 @@
         forget: function (i) { var m = memRead(); if (i === 'name') delete m.name; else m.facts.splice(i, 1); memWrite(m); },
         clear: function () { ls.setItem(MEM_KEY, JSON.stringify({ facts: [], topics: [], turns: [] })); st.hist = []; }
       },
-      lists: { all: lists, clear: function (n) { var L = lists(); delete L[n]; saveLists(L); } }
+      lists: { all: lists, clear: function (n) { var L = lists(); delete L[n]; saveLists(L); } },
+      // 1.1: for the mind (reasoning, memory suggestions, sources, summaries)
+      mem: { read: memRead, write: memWrite }, sys: sys, you: you, hist: function () { return st.hist; }
     };
     return api;
   }

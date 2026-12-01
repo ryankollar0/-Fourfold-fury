@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var brain = null, pendingAsk = null, pendingConfirm = null, convoOn = false, handling = false;
-  var settings = { speak: true, convoAuto: true, mem: true, web: true, faceOn: true, faceStyle: 'classic', theme: 'dark' };
+  var brain = null, mind = null, turns = [], pendingAsk = null, pendingConfirm = null, convoOn = false, handling = false;
+  var settings = { speak: true, convoAuto: true, mem: true, web: true, faceOn: true, faceStyle: 'classic', theme: 'dark', think: true, ground: false };
 
   function toast(t) {
     var el = $('toast'); if (!el) return;
@@ -34,6 +34,8 @@
     settings.faceOn = o.faceOn !== false;
     settings.faceStyle = o.faceStyle || 'classic';
     settings.theme = stored.theme || o.theme || 'dark';
+    settings.think = stored.think != null ? stored.think : true;
+    settings.ground = stored.ground != null ? stored.ground : false;
     applySettings();
   }
   function persistSettings() {
@@ -41,7 +43,11 @@
     saveOpts({ speak: settings.speak, faceOn: settings.faceOn, faceStyle: settings.faceStyle, theme: settings.theme });
   }
   function applySettings() {
-    document.documentElement.setAttribute('data-theme', settings.theme === 'light' ? 'light' : 'dark');
+    var light = settings.theme === 'light' || (settings.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', light ? '#f4f6fb' : '#0b0f17');
+    if ($('cloudThink')) $('cloudThink').checked = settings.think;
+    if ($('cloudGround')) $('cloudGround').checked = settings.ground;
     ['optSpeak', 'optSpeak2'].forEach(function (id) { if ($(id)) $(id).checked = settings.speak; });
     ['optConvoAuto', 'optConvo2'].forEach(function (id) { if ($(id)) $(id).checked = settings.convoAuto; });
     if ($('optTalkMem')) $('optTalkMem').checked = settings.mem;
@@ -113,6 +119,7 @@
     return d;
   }
   function logBoth(who, text) {
+    turns.push({ who: who, text: String(text), at: Date.now() }); if (turns.length > 80) turns = turns.slice(-60);   // for “summarize our conversation”
     bubble($('log'), who, text);
     bubble($('chat'), who, text);
   }
@@ -229,6 +236,16 @@
       busy0: function (on) { if (window.PPFace) PPFace.thinking(on); if ($('aiInfo')) $('aiInfo').textContent = on ? 'Thinking with your cloud AI…' : (WonderCloud.usable() ? 'Cloud AI ready' : 'On-device brain'); },
       busy: function () { return handling; },
       valid: function () { return true; },
+      // 1.1: the mind (reasoning, sources, memory suggestions, summaries)
+      cloudStream: cloudStream,
+      sayRich: sayRich,
+      search: function (q) { return WonderWeb.search(q); },
+      openSearch: function (q) { WonderSkills.openUrl(WonderWeb.searchUrl(q)); },
+      webOn: function () { return settings.web; },
+      think: function () { return settings.think; },
+      ground: function () { return settings.ground; },
+      turns: function () { return turns.slice(); },
+      live: function (t) { setLive(t, true); },
       iosLimit: 'On iPhone I can’t do that from a Home Screen web app.',
       limits: {
         1: [1, 'iOS doesn’t let a web app flip airplane mode or mobile data.'],
@@ -256,11 +273,46 @@
     }
     setLive(text, false);
     renderMem(); renderLists(); renderNotes();
-    var p = (settings.speak || opt.force) ? WonderTalk.speak(text, opt) : Promise.resolve({ spoke: false, muted: !settings.speak });
+    var p = (settings.speak || opt.force) ? WonderTalk.speak(opt.spoken || text, opt) : Promise.resolve({ spoke: false, muted: !settings.speak });
     return p.then(function () {
       if (opt.end) { convoOn = false; stopListen(); setConvoUi(); return; }
       if (convoOn && opt.keep !== false) startListen(true);
     });
+  }
+
+  /* 1.1: stream a cloud reply into a chat bubble, hiding any <think> block while it streams */
+  function cloudStream(msgs, maxTok, done) {
+    var host = $('chat');
+    streamEl = bubble(host, 'bot', '', function (d) { d.classList.add('stream'); d.innerHTML = '<span class="cursor"></span>'; });
+    if (stopBtn) stopBtn.classList.remove('hidden');
+    if (window.PPFace) PPFace.thinking(true);
+    WonderCloud.chat({ messages: msgs, maxTokens: maxTok, onDelta: function (piece, full) {
+      if (streamEl) { var v = WonderMind.visibleNow(full); streamEl.innerHTML = (v ? esc(v) : '<i class="muted">Thinking it through\u2026</i>') + '<span class="cursor"></span>'; host.scrollTop = host.scrollHeight; }
+    } }).then(function (text) {
+      if (stopBtn) stopBtn.classList.add('hidden'); if (window.PPFace) PPFace.thinking(false);
+      done({ ok: true, text: text });
+    }).catch(function (err) {
+      if (stopBtn) stopBtn.classList.add('hidden'); if (window.PPFace) PPFace.thinking(false);
+      if (streamEl) { streamEl.remove(); streamEl = null; }
+      if (err && err.name === 'AbortError') return;
+      done({ ok: false, msg: err && err.message ? err.message : String(err) });
+    });
+  }
+  /* an answer with extras: numbered source links and a fold-out of the hidden reasoning; only the plain answer is spoken */
+  function sayRich(text, x) {
+    x = x || {};
+    var shown = String(text || '').trim(), spoken = WonderMind.speakable(shown);
+    if (streamEl) streamEl.textContent = shown;
+    var p = say(shown, { spoken: spoken });
+    var el = $('chat').lastElementChild;
+    if (el && (x.sources && x.sources.length || x.thought)) {
+      var extra = document.createElement('div'); extra.className = 'extras';
+      if (x.sources && x.sources.length) extra.innerHTML += '<div class="srcs" role="list" aria-label="Sources">' + x.sources.map(function (h, i) { return '<a role="listitem" href="' + esc(h.url) + '" target="_blank" rel="noopener">[' + (i + 1) + '] ' + esc(h.title || WonderMind.domain(h.url)) + ' <small>' + esc(WonderMind.domain(h.url)) + '</small></a>'; }).join('') + '</div>';
+      if (x.thought) extra.innerHTML += '<details class="why"><summary>How I worked it out</summary><p>' + esc(x.thought) + '</p></details>';
+      el.appendChild(extra);
+      var lg = $('log').lastElementChild; if (lg) lg.appendChild(extra.cloneNode(true));
+    }
+    return p;
   }
 
   function doWeb(q) {
@@ -324,6 +376,7 @@
     if (window.PPFace) PPFace.thinking(true);
 
     try {
+      if (mind && mind.handle(text, e)) { handling = false; if (window.PPFace && !streamEl) PPFace.thinking(false); renderAll(); return Promise.resolve(true); }
       if (WonderSkills.handle(text, e)) { handling = false; if (window.PPFace) PPFace.thinking(false); renderAll(); return Promise.resolve(true); }
       if (brain && brain.handle(text, e)) { handling = false; if (window.PPFace) PPFace.thinking(false); renderAll(); return Promise.resolve(true); }
       if (brain && brain.fallback(text, e)) { handling = false; if (window.PPFace) PPFace.thinking(false); renderAll(); return Promise.resolve(true); }
@@ -409,7 +462,7 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('aiForm').dispatchEvent(new Event('submit', { cancelable: true })); }
   });
   $('aiNew').addEventListener('click', function () {
-    $('chat').innerHTML = '';
+    $('chat').innerHTML = ''; turns = [];
     if (brain) { /* keep memory; clear short history by noting a new session */ }
     toast('New conversation.');
   });
@@ -469,6 +522,9 @@
     $('cloudOn').checked = st.on;
     $('cloudProvider').value = st.provider;
     $('cloudKey').value = st.hasKey ? '••••••••' : '';
+    $('cloudKey').placeholder = st.hasKey ? 'Key saved (' + st.keyHint + '). Paste a new one to replace it.' : 'Paste your ' + (st.label || '') + ' API key';
+    if ($('cloudKeyAt')) $('cloudKeyAt').textContent = st.keyAt ? 'Get a key at ' + st.keyAt + '. Usage is billed by that service to you.' : 'Any server that speaks the OpenAI chat-completions API works.';
+    if ($('cloudAdv') && (st.provider === 'compatible' || !st.base || !st.model)) $('cloudAdv').open = true;
     $('cloudBase').value = st.base || '';
     $('cloudModel').value = st.model || '';
     $('cloudStateTx').textContent = st.usable ? 'on · ' + (st.model || st.provider) : (st.hasKey && st.on ? 'key saved, check URL/model' : 'off');
@@ -482,8 +538,8 @@
     var id = $('cloudProvider').value;
     WonderCloud.applyPreset(id);
     var st = WonderCloud.state();
-    if (st.base) $('cloudBase').value = st.base;
-    if (st.model) $('cloudModel').value = st.model;
+    fillCloudForm();
+    $('cloudMsg').textContent = st.hasKey ? 'Switched to ' + st.label + ' (its saved key is used). Tap Save to keep it.' : 'Switched to ' + st.label + '. Paste its API key and tap Save.';
   });
   $('cloudSave').addEventListener('click', function () {
     var key = $('cloudKey').value;
@@ -509,7 +565,7 @@
     WonderCloud.save({ on: $('cloudOn').checked }).then(fillCloudForm);
   });
   $('cloudClear').addEventListener('click', function () {
-    WonderCloud.clear().then(function () { fillCloudForm(); $('cloudMsg').textContent = 'Key removed from this device.'; });
+    WonderCloud.clear().then(function () { fillCloudForm(); $('cloudMsg').textContent = 'Keys removed from this iPhone. Back to the on-device brain.'; });
   });
   $('cloudTest').addEventListener('click', function () {
     if (!WonderCloud.state().hasKey) { $('cloudMsg').textContent = 'Save a key first.'; return; }
@@ -523,12 +579,26 @@
     }).then(function () {
       return WonderCloud.test();
     }).then(function (text) {
-      $('cloudMsg').textContent = 'OK: ' + String(text).slice(0, 200);
+      $('cloudMsg').textContent = 'It works! The AI said: \u201c' + String(text).slice(0, 160) + '\u201d';
       fillCloudForm();
     }).catch(function (err) {
-      $('cloudMsg').textContent = 'Test failed: ' + (err && err.message ? err.message : String(err));
+      $('cloudMsg').textContent = 'Didn\u2019t work: ' + (err && err.message ? err.message : String(err));
     });
   });
+
+  ['cloudThink', 'cloudGround'].forEach(function (id) {
+    if ($(id)) $(id).addEventListener('change', function () { settings[id === 'cloudThink' ? 'think' : 'ground'] = $(id).checked; persistSettings(); });
+  });
+  if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: light)'); var onMq = function () { if (settings.theme === 'auto') applySettings(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+
+  /* 1.1: first-run card: what works on the iPhone, and the optional cloud key, in plain words */
+  (function () {
+    var c = $('aiIntro'); if (!c || localStorage.getItem('wa_ai_intro')) return;
+    c.classList.remove('hidden');
+    var done = function () { localStorage.setItem('wa_ai_intro', '1'); c.classList.add('hidden'); };
+    $('aiIntroOk').addEventListener('click', done);
+    $('aiIntroKey').addEventListener('click', function () { done(); showTab('assistant'); setTimeout(function () { $('cloudCard').scrollIntoView({ block: 'start' }); $('cloudKey').focus(); }, 80); });
+  })();
 
   /* ---------- camera ---------- */
   function camMsg(t) { $('camMsg').textContent = t || ''; }
@@ -629,7 +699,7 @@
     }
   };
   WonderSkills.setOnChange(renderTimers);
-  setInterval(renderTimers, 1000);
+  setInterval(function () { if (!document.hidden) renderTimers(); }, 1000); document.addEventListener("visibilitychange", function () { if (!document.hidden) renderTimers(); });   // 1.1: no work while hidden
 
   /* ---------- wipe / about ---------- */
   $('wipeAll').addEventListener('click', function () {
@@ -661,6 +731,7 @@
       return WonderCloud.load();
     }).then(function () {
       brain = window.PPBrain.create(WonderStore.ls, {});
+      mind = window.WonderMind ? WonderMind.create(brain) : null;
       fillCloudForm();
       WonderSkills.restore();
       renderAll();
@@ -669,7 +740,9 @@
       return registerSw();
     }).then(function (reg) {
       window.__WA = {
-        version: '1.0',
+        version: '1.1',
+        mind: function () { return mind; },
+        turns: function () { return turns.slice(); },
         handle: handle,
         say: say,
         brain: function () { return brain; },

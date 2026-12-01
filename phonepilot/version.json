@@ -1,10 +1,10 @@
 {
-  "versionCode": 23,
-  "versionName": "2.12",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.12.apk",
-  "apkSha256": "14d8b0f3f251dd5155b34a439727b45ee5b7e5c8b4bb1fec26dfed28f9d95233",
+  "versionCode": 24,
+  "versionName": "2.13",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.13.apk",
+  "apkSha256": "07c332d7d6b50b0d4b493f83b909e6f8868615e8431f20fa28704c1abbdca97f",
   "apkSize": 22578571,
-  "notes": "2.12: smarter AI. Use your own key with xAI Grok, OpenAI, Claude, Gemini or OpenRouter: replies stream and are spoken as they arrive, and the AI can act on your phone (risky steps still need your yes). Vision: 'what am I looking at?' and 'explain my screen'. Optional offline brains: Qwen3 1.7B/4B with step-by-step thinking and SmolVLM2 offline eyes. Step-by-step reasoning, memory that offers to remember and recalls by topic, chat summaries, web answers with sources.",
+  "notes": "Polish: a simple welcome card explains your own cloud key and the offline models; friendlier cloud setup (advanced settings tucked away, a hint when a key looks like another service's, clear messages for a wrong key or no internet); clearer download messages and a confirm before deleting a model; TalkBack labels everywhere and better contrast; works on small screens, in landscape and with large fonts; no background work while the app is hidden.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }

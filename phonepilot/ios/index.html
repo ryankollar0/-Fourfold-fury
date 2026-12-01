@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,18 +32,27 @@
 <main>
 <!-- VOICE -->
 <section id="tab-voice" class="tab active">
+  <div class="card intro hidden" id="aiIntro" role="region" aria-labelledby="aiIntroT">
+    <div class="ctitle" id="aiIntroT">Welcome to Wonder Assistant</div>
+    <ul class="introList">
+      <li><span aria-hidden="true">✅</span><span><b>Works right away on this iPhone.</b> Free, no account: chat, memory, maths, notes, timers and translations, and your data stays on this iPhone.</span></li>
+      <li><span aria-hidden="true">☁️</span><span><b>Want smarter answers?</b> Add your own key from xAI, OpenAI, Anthropic, Google or OpenRouter. It's encrypted on this iPhone, and the service bills you for what you use.</span></li>
+      <li><span aria-hidden="true">📴</span><span><b>No internet?</b> I keep working with my on-device brain. Downloadable offline AI models are on Android only.</span></li>
+    </ul>
+    <div class="row2"><button class="btn sm" type="button" id="aiIntroKey">Add a key</button><button class="btn sm ghost" type="button" id="aiIntroOk">Got it</button></div>
+  </div>
   <div class="banner install-banner" id="installBanner">
     <b>Add Wonder Assistant to your Home Screen</b>
     In Safari, tap the Share button, then <b>Add to Home Screen</b>. That’s how you install it on iPhone — there’s no App Store build of this version.
     <div class="row2"><button class="btn sm" type="button" id="installHow">How to install</button><button class="btn sm ghost" type="button" id="installHide">Not now</button></div>
   </div>
   <div class="voicehero hasface">
-    <div class="faceWrap" id="faceMainWrap"><canvas id="faceMain" class="face" width="200" height="170"></canvas></div>
+    <div class="faceWrap" id="faceMainWrap"><canvas role="img" aria-label="Wonder Assistant's face" id="faceMain" class="face" width="200" height="170"></canvas></div>
     <div class="live dim" id="liveText">Tap the mic and speak</div>
     <button id="mic" class="mic" type="button" aria-label="Talk to Wonder Assistant"><span class="pulse" id="micPulse"></span>
       <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M8.5 20.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="confirm hidden" id="confirmBox"><div id="confirmQ"></div><div class="row2"><button class="btn ok" type="button" id="cYes">Yes</button><button class="btn ghost" type="button" id="cNo">No</button></div></div>
-    <form id="typeForm" class="typebox"><input id="typeIn" placeholder="…or type a command" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">Go</button></form>
+    <form id="typeForm" class="typebox"><input id="typeIn" placeholder="…or type a command" autocomplete="off" enterkeyhint="send" aria-label="Type a command"><button class="btn" type="submit">Go</button></form>
     <div class="vopts">
       <label class="sw"><input type="checkbox" id="optSpeak" checked aria-describedby="speakHint"><i></i> Talk back (spoken replies)</label>
       <div class="row2" style="margin-top:0;width:100%;max-width:360px"><button class="btn sm" id="speakTest" type="button">Test talk back</button><span class="dim" id="speakHint" role="status" aria-live="polite" style="font-size:13px;text-align:left;flex:1">Answers are read out loud after you speak or type.</span></div>
@@ -57,36 +66,41 @@
 
 <!-- ASSISTANT -->
 <section id="tab-assistant" class="tab">
-  <div class="faceWrap faceSmall"><canvas id="faceAi" class="face" width="200" height="170"></canvas></div>
+  <div class="faceWrap faceSmall"><canvas role="img" aria-label="Wonder Assistant's face" id="faceAi" class="face" width="200" height="170"></canvas></div>
   <div class="card" id="talkCard">
     <div class="ctitle">Conversation &amp; memory <span class="right muted" id="talkState"></span></div>
     <p class="muted small">Talk to me like a person: follow-ups (“what about 10?”, “do that again”), small talk, maths, unit conversions, lists, translations and multi-step requests. I always ask before calling, texting, emailing or opening something on your phone.</p>
     <label class="sw small"><input type="checkbox" id="optTalkMem" checked><i></i> Remember what you tell me (“remember that my sister is called Anna”)</label>
     <div class="ctitle" style="margin-top:8px">What I remember <span class="right muted tiny">encrypted on this iPhone (AES-GCM)</span></div>
     <div id="memList" class="small"></div>
-    <div class="row2"><button class="btn ghost" type="button" id="memClear">🧹 Forget everything</button></div>
+    <div class="row2"><button class="btn ghost" type="button" id="memClear"><span aria-hidden="true">🧹</span> Forget everything</button></div>
   </div>
 
   <div class="card" id="cloudCard">
     <div class="ctitle">Smarter replies with your own cloud AI <span class="right muted" id="cloudStateTx">off</span></div>
-    <p class="muted small">Optional. Paste an API key from xAI (Grok), OpenAI, Anthropic, Gemini, OpenRouter, or any OpenAI-compatible server. Your key is encrypted on this device with WebCrypto and never leaves the phone except to that service. No key ships with the app. When it’s off or you’re offline, the on-device brain answers, plus web lookups where the browser allows them.</p>
-    <label class="sw small"><input type="checkbox" id="cloudOn"><i></i> Use my cloud AI for conversation, planning and summaries</label>
-    <label class="fld" for="cloudProvider">Provider</label>
+    <p class="muted small">Optional. Paste <b>your own</b> API key and I get much smarter: replies stream in as I talk, I think through hard questions, see through the camera and cite web sources. Your key is encrypted on this iPhone and only goes to the service you pick, which bills you for what you use. No key, or no internet? I use my on-device brain.</p>
+    <label class="sw small"><input type="checkbox" id="cloudOn"><i></i> Use my cloud AI for conversation, reasoning, vision and summaries</label>
+    <label class="fld" for="cloudProvider">Service</label>
     <select id="cloudProvider" aria-label="Cloud AI provider">
       <option value="xai">xAI Grok</option>
       <option value="openai">OpenAI</option>
-      <option value="anthropic">Anthropic</option>
+      <option value="anthropic">Anthropic Claude</option>
       <option value="gemini">Google Gemini</option>
       <option value="openrouter">OpenRouter</option>
-      <option value="compatible">OpenAI-compatible</option>
+      <option value="compatible">Other (OpenAI-compatible)</option>
     </select>
     <label class="fld" for="cloudKey">API key</label>
-    <input id="cloudKey" type="password" autocomplete="off" placeholder="API key (never shipped with the app)">
+    <input id="cloudKey" type="password" autocomplete="off" placeholder="Paste your API key">
+    <p class="muted tiny" id="cloudKeyAt"></p>
+    <details class="adv" id="cloudAdv"><summary>Advanced: address, model, switches</summary>
     <label class="fld" for="cloudBase">API base URL</label>
     <input id="cloudBase" autocomplete="off" placeholder="https://api.x.ai/v1">
     <label class="fld" for="cloudModel">Model</label>
     <input id="cloudModel" autocomplete="off" placeholder="grok-4">
-    <div class="row2"><button class="btn" type="button" id="cloudSave">💾 Save</button><button class="btn ghost" type="button" id="cloudTest">🔌 Test</button><button class="btn ghost" type="button" id="cloudClear">🗑 Remove key</button></div>
+    <label class="sw small"><input type="checkbox" id="cloudThink" checked><i></i> Think step by step on hard questions (show how on request)</label>
+    <label class="sw small"><input type="checkbox" id="cloudGround"><i></i> Check the web and cite sources for factual questions</label>
+    </details>
+    <div class="row2"><button class="btn" type="button" id="cloudSave"><span aria-hidden="true">💾</span> Save</button><button class="btn ghost" type="button" id="cloudTest"><span aria-hidden="true">🔌</span> Test</button><button class="btn ghost" type="button" id="cloudClear"><span aria-hidden="true">🗑</span> Remove key</button></div>
     <p class="muted small" id="cloudMsg" aria-live="polite"></p>
   </div>
 
@@ -101,7 +115,7 @@
 
   <div class="card" id="notesCard">
     <div class="ctitle">Notes <span class="right muted" id="notesCount"></span></div>
-    <form id="noteForm" class="typebox"><input id="noteIn" placeholder="Note to self…" autocomplete="off"><button class="btn" type="submit">Save</button></form>
+    <form id="noteForm" class="typebox"><input id="noteIn" placeholder="Note to self…" autocomplete="off" aria-label="Note to self"><button class="btn" type="submit">Save</button></form>
     <div id="notesList"></div>
   </div>
   <div class="card" id="listsCard">
@@ -124,7 +138,7 @@
       </div>
       <form id="aiForm" class="aiform">
         <button type="button" class="aimic" id="aiMic" aria-label="Speak to the assistant"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <textarea id="aiIn" rows="1" placeholder="Ask anything, or tell me to do something…" enterkeyhint="send"></textarea>
+        <textarea id="aiIn" rows="1" placeholder="Ask anything, or tell me to do something…" enterkeyhint="send" aria-label="Message to the assistant"></textarea>
         <button class="btn" type="submit" id="aiSend">Send</button>
         <button type="button" class="btn ghost hidden" id="aiStop">Stop</button>
       </form>
@@ -161,6 +175,7 @@
     <div class="crow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0">
       <span>Theme</span>
       <select id="themeSel" class="fldin" style="width:auto;margin:0;max-width:55%" aria-label="Theme">
+        <option value="auto">Auto (match iPhone)</option>
         <option value="dark">Dark</option>
         <option value="light">Light</option>
       </select>
@@ -182,7 +197,7 @@
 
   <div class="card">
     <div class="ctitle">About</div>
-    <p class="muted small" id="aboutTxt">Wonder Assistant for iPhone 1.0 — the Safari Home Screen companion to the Android app. Your chats, memory and API keys stay on this device, encrypted.</p>
+    <p class="muted small" id="aboutTxt">Wonder Assistant for iPhone 1.1 — the Safari Home Screen companion to the Android app. Your chats, memory and API keys stay on this device, encrypted.</p>
     <div class="row2" style="justify-content:flex-start"><button class="btn ghost" type="button" id="wipeAll">Delete all local data</button></div>
   </div>
 </section>
@@ -195,7 +210,7 @@
 </nav>
 
 <div class="toast hidden" id="toast" role="status"></div>
-<div class="modal hidden" id="modal"><div class="mbox"><div class="mtitle" id="mTitle"></div><div id="mBody"></div><div class="row2"><button class="btn" type="button" id="mOk">OK</button></div></div></div>
+<div class="modal hidden" id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mtitle" id="mTitle"></div><div id="mBody"></div><div class="row2"><button class="btn" type="button" id="mOk">OK</button></div></div></div>
 
 <script src="js/mouth.js"></script>
 <script src="js/face.js"></script>
@@ -205,6 +220,7 @@
 <script src="js/talk.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/web.js"></script>
+<script src="js/mind.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/app.js"></script>

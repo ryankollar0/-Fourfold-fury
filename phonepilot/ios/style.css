@@ -369,3 +369,33 @@ label.fld{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}
   .live{min-height:28px;font-size:16px;padding:2px 12px}
   .typebox{margin:8px 4px 0}
 }
+/* 1.1: shared polish with Android 2.13 (same tokens, intro card, advanced section, empty states, focus rings, small screens) */
+/* 2.13 polish: first-run AI card, advanced section, empty states, focus rings, small screens (same tokens as the iPhone app) */
+.card.intro{border-color:#3b4a75;background:linear-gradient(180deg,#17204a,#111725)}
+.introList{list-style:none;margin:4px 0 10px;padding:0;display:flex;flex-direction:column;gap:9px}
+.introList li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:var(--txt)}
+.introList li>span:first-child{flex:none;width:22px;text-align:center}
+details.adv{margin:6px 0;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+details.adv>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#cbd5f0}
+details.adv[open]>summary{margin-bottom:4px}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:12px 8px;border:1px dashed var(--line);border-radius:12px;margin:6px 0}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:40px}.row2{flex-wrap:wrap}
+@media (max-width:360px){main{padding:0 8px 90px}.card{padding:12px;border-radius:16px}.row2 .btn{flex:1 1 auto}.hchips .chip{padding:3px 7px;font-size:11px}.title{font-size:17px}}
+[data-theme=light] .card.intro{background:linear-gradient(180deg,#eef2ff,#fff);border-color:#c7d2fe}
+[data-theme=light] details.adv>summary{color:#334155}
+.bad{color:var(--bad)}small.bad{display:block;margin:4px 0}
+/* 1.1: answers with sources + reasoning fold-out */
+.extras{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.srcs{display:flex;flex-direction:column;gap:4px}
+.srcs a{color:var(--acc);text-decoration:none;font-size:13px;line-height:1.35;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card2);min-height:36px;display:block}
+.srcs a small{color:var(--mut);margin-left:4px}
+details.why{border:1px dashed var(--line);border-radius:10px;padding:4px 8px;font-size:13px}
+details.why>summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
+details.why p{margin:6px 0;white-space:pre-wrap;color:var(--txt)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 1.1: WebKit drew the dark-theme selects with a light native background and light text (unreadable): draw them ourselves */
+select{-webkit-appearance:none;appearance:none;background-color:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 34px 9px 10px;min-height:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238d9ab8' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+[data-theme=light] select{background-color:#fff;color:var(--txt)}
+#cloudCard select,select.fldin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238d9ab8' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
