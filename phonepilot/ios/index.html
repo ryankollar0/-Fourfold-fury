@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wonder">
+<meta name="application-name" content="Wonder Assistant">
+<meta name="description" content="Wonder Assistant for iPhone — chat, talk back, memory, and help from your Home Screen.">
+<title>Wonder Assistant</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2a1.7 1.7 0 0 1 1.7 1.7v2.2a1.7 1.7 0 0 1-3.4 0V9.9A1.7 1.7 0 0 1 12 8.2zM9.4 12a2.6 2.6 0 0 0 5.2 0M12 14.6v1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+    <div><div class="title">Wonder Assistant</div><div class="sub" id="hdrSub">iPhone · Chat · Voice</div></div>
+  </div>
+  <div class="hchips">
+    <span class="chip" id="chipTalk"><span class="statusdot" id="talkDot"></span>Talk back</span>
+    <span class="chip" id="chipNet">--</span>
+  </div>
+</header>
+
+<main>
+<!-- VOICE -->
+<section id="tab-voice" class="tab active">
+  <div class="banner install-banner" id="installBanner">
+    <b>Add Wonder Assistant to your Home Screen</b>
+    In Safari, tap the Share button, then <b>Add to Home Screen</b>. That’s how you install it on iPhone — there’s no App Store build of this version.
+    <div class="row2"><button class="btn sm" type="button" id="installHow">How to install</button><button class="btn sm ghost" type="button" id="installHide">Not now</button></div>
+  </div>
+  <div class="voicehero hasface">
+    <div class="faceWrap" id="faceMainWrap"><canvas id="faceMain" class="face" width="200" height="170"></canvas></div>
+    <div class="live dim" id="liveText">Tap the mic and speak</div>
+    <button id="mic" class="mic" type="button" aria-label="Talk to Wonder Assistant"><span class="pulse" id="micPulse"></span>
+      <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M8.5 20.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="confirm hidden" id="confirmBox"><div id="confirmQ"></div><div class="row2"><button class="btn ok" type="button" id="cYes">Yes</button><button class="btn ghost" type="button" id="cNo">No</button></div></div>
+    <form id="typeForm" class="typebox"><input id="typeIn" placeholder="…or type a command" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">Go</button></form>
+    <div class="vopts">
+      <label class="sw"><input type="checkbox" id="optSpeak" checked aria-describedby="speakHint"><i></i> Talk back (spoken replies)</label>
+      <div class="row2" style="margin-top:0;width:100%;max-width:360px"><button class="btn sm" id="speakTest" type="button">Test talk back</button><span class="dim" id="speakHint" role="status" aria-live="polite" style="font-size:13px;text-align:left;flex:1">Answers are read out loud after you speak or type.</span></div>
+      <label class="sw"><input type="checkbox" id="optConvoAuto" checked><i></i> Keep the conversation going while this app is open</label>
+    </div>
+    <div class="convstate off" id="convState">iPhone has no always-on wake word. Tap the mic, or say “let’s talk” after you start.</div>
+  </div>
+  <div class="chips" id="suggest"></div>
+  <div class="card log" id="log" role="log" aria-label="Conversation"></div>
+</section>
+
+<!-- ASSISTANT -->
+<section id="tab-assistant" class="tab">
+  <div class="faceWrap faceSmall"><canvas id="faceAi" class="face" width="200" height="170"></canvas></div>
+  <div class="card" id="talkCard">
+    <div class="ctitle">Conversation &amp; memory <span class="right muted" id="talkState"></span></div>
+    <p class="muted small">Talk to me like a person: follow-ups (“what about 10?”, “do that again”), small talk, maths, unit conversions, lists, translations and multi-step requests. I always ask before calling, texting, emailing or opening something on your phone.</p>
+    <label class="sw small"><input type="checkbox" id="optTalkMem" checked><i></i> Remember what you tell me (“remember that my sister is called Anna”)</label>
+    <div class="ctitle" style="margin-top:8px">What I remember <span class="right muted tiny">encrypted on this iPhone (AES-GCM)</span></div>
+    <div id="memList" class="small"></div>
+    <div class="row2"><button class="btn ghost" type="button" id="memClear">🧹 Forget everything</button></div>
+  </div>
+
+  <div class="card" id="cloudCard">
+    <div class="ctitle">Smarter replies with your own cloud AI <span class="right muted" id="cloudStateTx">off</span></div>
+    <p class="muted small">Optional. Paste an API key from xAI (Grok), OpenAI, Anthropic, Gemini, OpenRouter, or any OpenAI-compatible server. Your key is encrypted on this device with WebCrypto and never leaves the phone except to that service. No key ships with the app. When it’s off or you’re offline, the on-device brain answers, plus web lookups where the browser allows them.</p>
+    <label class="sw small"><input type="checkbox" id="cloudOn"><i></i> Use my cloud AI for conversation, planning and summaries</label>
+    <label class="fld" for="cloudProvider">Provider</label>
+    <select id="cloudProvider" aria-label="Cloud AI provider">
+      <option value="xai">xAI Grok</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic</option>
+      <option value="gemini">Google Gemini</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="compatible">OpenAI-compatible</option>
+    </select>
+    <label class="fld" for="cloudKey">API key</label>
+    <input id="cloudKey" type="password" autocomplete="off" placeholder="API key (never shipped with the app)">
+    <label class="fld" for="cloudBase">API base URL</label>
+    <input id="cloudBase" autocomplete="off" placeholder="https://api.x.ai/v1">
+    <label class="fld" for="cloudModel">Model</label>
+    <input id="cloudModel" autocomplete="off" placeholder="grok-4">
+    <div class="row2"><button class="btn" type="button" id="cloudSave">💾 Save</button><button class="btn ghost" type="button" id="cloudTest">🔌 Test</button><button class="btn ghost" type="button" id="cloudClear">🗑 Remove key</button></div>
+    <p class="muted small" id="cloudMsg" aria-live="polite"></p>
+  </div>
+
+  <div class="card" id="camCard">
+    <div class="ctitle">What am I looking at</div>
+    <p class="muted small">I’ll use the camera and, if you’ve saved a cloud key with a vision model, describe the scene. Your photo is sent only to that service and isn’t stored here after the reply.</p>
+    <div class="camwrap" id="camWrap"><div class="camoff" id="camOff">Camera is off until you start it.</div><video id="camVideo" playsinline autoplay muted class="hidden"></video><img id="camShot" alt="Captured frame" class="hidden"></div>
+    <canvas id="camCanvas" class="hidden" width="1280" height="960"></canvas>
+    <div class="row2"><button class="btn" type="button" id="camStart">📷 Open camera</button><button class="btn ghost hidden" type="button" id="camSnap">Capture &amp; ask</button><button class="btn ghost hidden" type="button" id="camStop">Close</button></div>
+    <p class="muted small" id="camMsg" aria-live="polite"></p>
+  </div>
+
+  <div class="card" id="notesCard">
+    <div class="ctitle">Notes <span class="right muted" id="notesCount"></span></div>
+    <form id="noteForm" class="typebox"><input id="noteIn" placeholder="Note to self…" autocomplete="off"><button class="btn" type="submit">Save</button></form>
+    <div id="notesList"></div>
+  </div>
+  <div class="card" id="listsCard">
+    <div class="ctitle">Lists</div>
+    <div id="listsView"></div>
+  </div>
+  <div class="card" id="timerCard">
+    <div class="ctitle">Timers &amp; reminders</div>
+    <div id="timerList"></div>
+    <p class="muted small">Timers and reminders fire while Wonder Assistant is open. On iOS 16.4+ after you add this app to the Home Screen, I can also show a notification if you allow them.</p>
+  </div>
+
+  <div class="chatwrap">
+    <div id="chat" class="chat" role="log" aria-label="Assistant chat"></div>
+    <div class="aidock">
+      <div class="aibar">
+        <label class="sw tiny"><input type="checkbox" id="optWeb" checked><i></i> Web</label>
+        <span class="muted tiny" id="aiInfo"></span>
+        <button type="button" class="btn sm ghost" id="aiNew" style="margin-left:auto;padding:4px 10px">New conversation</button>
+      </div>
+      <form id="aiForm" class="aiform">
+        <button type="button" class="aimic" id="aiMic" aria-label="Speak to the assistant"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <textarea id="aiIn" rows="1" placeholder="Ask anything, or tell me to do something…" enterkeyhint="send"></textarea>
+        <button class="btn" type="submit" id="aiSend">Send</button>
+        <button type="button" class="btn ghost hidden" id="aiStop">Stop</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="tab">
+  <div class="card install" id="installCard">
+    <div class="ctitle">Install on iPhone</div>
+    <p class="muted small">Wonder Assistant for iPhone is a web app you add from Safari. Apple doesn’t allow a sideloaded iPhone app the way Android does, and a store app would need an Apple Developer account.</p>
+    <ol>
+      <li>Open this page in <b>Safari</b> (not Chrome or in-app browsers).</li>
+      <li>Tap the <b>Share</b> button (the square with an arrow).</li>
+      <li>Scroll and tap <b>Add to Home Screen</b>, then Add.</li>
+      <li>Open <b>Wonder</b> from your Home Screen for talk back, notifications (iOS 16.4+), and the full-screen app.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">Voice &amp; look</div>
+    <label class="sw"><input type="checkbox" id="optSpeak2" checked><i></i> Talk back (spoken replies)</label>
+    <label class="sw"><input type="checkbox" id="optConvo2" checked><i></i> Continuous conversation while open</label>
+    <label class="sw"><input type="checkbox" id="optFace" checked><i></i> Show the talking face</label>
+    <div class="crow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0">
+      <span>Face style</span>
+      <select id="faceStyle" class="fldin" style="width:auto;margin:0;max-width:55%" aria-label="Face style">
+        <option value="classic">Classic Bot</option>
+        <option value="visor">Visor</option>
+        <option value="crt">Retro CRT</option>
+      </select>
+    </div>
+    <div class="crow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0">
+      <span>Theme</span>
+      <select id="themeSel" class="fldin" style="width:auto;margin:0;max-width:55%" aria-label="Theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+    <div class="row2" style="justify-content:flex-start"><button class="btn sm" type="button" id="notifAsk">Allow notifications</button><span class="muted small" id="notifState"></span></div>
+  </div>
+
+  <div class="card limits" id="limitsCard">
+    <div class="ctitle">What iPhone doesn’t allow</div>
+    <p class="muted small">This is a Home Screen web app, so some things the Android app can do aren’t possible here. I’m honest about that.</p>
+    <ul>
+      <li><b>No control of other apps or system settings.</b> I can’t flip Wi-Fi, airplane mode, brightness, Do Not Disturb, or tap inside another app. I can hand off a call, text, email, map, or a Siri Shortcut you already made.</li>
+      <li><b>No always-on wake word.</b> iOS doesn’t let a web app listen for “Hey Wonder” in the background. Tap the mic, or keep a conversation going while this app is open.</li>
+      <li><b>I can’t read your notifications</b> or what’s on another app’s screen. Apple doesn’t give web apps that access.</li>
+      <li>Reminders and timers fire reliably while Wonder Assistant is open. Notifications after you leave need iOS 16.4+ and this app on the Home Screen, and even then iOS may pause them when the page is suspended.</li>
+      <li>I never buy, book, or pay for anything myself.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">About</div>
+    <p class="muted small" id="aboutTxt">Wonder Assistant for iPhone 1.0 — the Safari Home Screen companion to the Android app. Your chats, memory and API keys stay on this device, encrypted.</p>
+    <div class="row2" style="justify-content:flex-start"><button class="btn ghost" type="button" id="wipeAll">Delete all local data</button></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="voice" class="active" type="button"><span aria-hidden="true">🎙️</span>Voice</button>
+  <button data-tab="assistant" type="button"><span aria-hidden="true">✨</span>Assistant</button>
+  <button data-tab="settings" type="button"><span aria-hidden="true">⚙️</span>Settings</button>
+</nav>
+
+<div class="toast hidden" id="toast" role="status"></div>
+<div class="modal hidden" id="modal"><div class="mbox"><div class="mtitle" id="mTitle"></div><div id="mBody"></div><div class="row2"><button class="btn" type="button" id="mOk">OK</button></div></div></div>
+
+<script src="js/mouth.js"></script>
+<script src="js/face.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/store.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/web.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

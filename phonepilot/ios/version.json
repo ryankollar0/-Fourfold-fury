@@ -1,0 +1,7 @@
+{
+  "name": "Wonder Assistant",
+  "platform": "ios",
+  "version": "1.0",
+  "versionCode": 1,
+  "notes": "Safari Home Screen PWA companion to the Android app. Does not replace or change Fourfold Fury or the Android APK."
+}
