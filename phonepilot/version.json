@@ -1,10 +1,10 @@
 {
-  "versionCode": 22,
-  "versionName": "2.11",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.11.apk",
-  "apkSha256": "30c0f92c3481b2c84c1a81200837604f0276857949e00c64ae5c3af04fb48279",
-  "apkSize": 21705993,
-  "notes": "Wonder Assistant 2.11: real conversation (multi-turn context, continuous conversation, encrypted memory, small talk, clarifying questions), do-anything planner with confirmation for risky steps, timers/reminders/notes/lists, calculator, unit conversion, translation, screen and notification summaries, directions, optional cloud AI with your own key.",
+  "versionCode": 23,
+  "versionName": "2.12",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.12.apk",
+  "apkSha256": "14d8b0f3f251dd5155b34a439727b45ee5b7e5c8b4bb1fec26dfed28f9d95233",
+  "apkSize": 22578571,
+  "notes": "2.12: smarter AI. Use your own key with xAI Grok, OpenAI, Claude, Gemini or OpenRouter: replies stream and are spoken as they arrive, and the AI can act on your phone (risky steps still need your yes). Vision: 'what am I looking at?' and 'explain my screen'. Optional offline brains: Qwen3 1.7B/4B with step-by-step thinking and SmolVLM2 offline eyes. Step-by-step reasoning, memory that offers to remember and recalls by topic, chat summaries, web answers with sources.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
