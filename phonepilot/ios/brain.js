@@ -294,7 +294,7 @@
   ];
   var BUY = /^(?:buy|order|purchase|pay(?: for)?|book|reserve|subscribe to|rent|get me (?:a |an )?(?:ticket|flight|hotel|uber|taxi|ride|cab)|order me)\b\s*(.*)$/;
   var RISKY = /^(?:text|send|message|call|phone|dial|delete|remove|erase|email|reply|buy|order|pay|tap|post|share|in \S+ (?:send|post|delete|buy|pay|order))\b/i;
-  var CATALOG = 'set a timer for 10 minutes | remind me to <thing> at <time> | remind me to <thing> in <duration> | text <name> <message> | call <name> | email <address> | navigate to <place> | search for <query> | run shortcut <name> | add <item> to my shopping list | what\'s on my to-do list | note <text> | read my notes | translate <phrase> to <language> | convert <amount unit> to <unit> | what is <maths> | what am I looking at | remember that <fact> | weather';
+  var CATALOG = 'set a timer for 10 minutes | set an alarm for 7 am | remind me to <thing> at <time> | text <name> <message> | call <name> | what\'s on my calendar tomorrow | add <event> to my calendar <when> | open <app> | in <app> <goal> (navigates any app on screen) | navigate to <place> | search for <query> | play <song or artist> | flashlight on | volume up | brightness 50 percent | do not disturb on | take a photo | take a screenshot | read my notifications | summarize my notifications | what\'s on my screen | add <item> to my shopping list | what\'s on my to-do list | note <text> | read my notes | clean my email | make an app that <idea> | translate <phrase> to <language> | convert <amount unit> to <unit> | what is <maths> | weather tomorrow | battery';
   var cloudSeq = 0, waiting = {};
 
   // ------------------------------------------------------------------ the brain
@@ -302,7 +302,7 @@
     opt = opt || {};
     var ls = store || { getItem: function () { return null; }, setItem: function () {} };
     var st = { last: null, reply: '', ctx: null, hist: [], lastValue: null, plan: null };
-    var api;
+    var api, mind = null;
     function now() { return opt.now ? opt.now() : Date.now(); }
     function memRead() { var m = J(ls.getItem(MEM_KEY)) || {}; m.facts = m.facts || []; m.topics = m.topics || []; m.turns = m.turns || []; return m; }
     function memWrite(m) { m.facts = m.facts.slice(-50); ls.setItem(MEM_KEY, JSON.stringify(m)); }
@@ -313,31 +313,28 @@
     }
     function lists() { return J(ls.getItem(LIST_KEY)) || {}; }
     function saveLists(L) { ls.setItem(LIST_KEY, JSON.stringify(L)); }
-    function cloudOn(env) {
-      try { if (env && typeof env.cloudOn === 'function') return !!env.cloudOn(); } catch (e) {}
-      try { var c = env && env.N && env.N.cloudState ? J(env.N.cloudState()) : null; return !!(c && c.usable); } catch (e) { return false; }
-    }
+    function cloudOn(env) { try { var c = env && env.N && env.N.cloudState ? J(env.N.cloudState()) : null; return !!(c && c.usable); } catch (e) { return false; } }
     function sys() {
       var m = memRead(), d = new Date(now());
       var facts = (m.name ? ['The user\'s name is ' + m.name + '.'] : []).concat(m.facts.slice(-15).map(function (x) { return 'User told you: ' + x.f + '.'; }));
-      return 'You are Wonder (Wonder Assistant), a friendly, concise voice assistant on the user\'s iPhone (Safari home-screen app). Reply in 1-3 short spoken sentences, no markdown. ' +
-        'Be warm and natural, give opinions when asked, and ask one clarifying question if a request is ambiguous. Be honest: on iOS you cannot control other apps or system settings, listen for an always-on wake word, or read notifications. You cannot unlock the phone, install apps silently, or spend money. You can talk, remember facts, run timers and reminders while open, take notes, look things up, use a cloud AI if the user saved a key, and hand off calls, texts, mail, maps or Shortcuts. ' +
+      return 'You are Wonder (Wonder Assistant), a friendly, concise voice assistant on the user\'s Android phone. Reply in 1-3 short spoken sentences, no markdown. ' +
+        'Be warm and natural, give opinions when asked, and ask one clarifying question if a request is ambiguous. Be honest: you cannot read other apps\' private data, flip Wi-Fi, mobile data or airplane mode directly, unlock the phone, install apps silently, or spend money. ' +
         'Now: ' + d.toDateString() + ' ' + d.toTimeString().slice(0, 5) + '.' + (facts.length ? '\nWhat you remember: ' + facts.join(' ') : '');
     }
     /** Ask the user's cloud AI (kind: chat | plan | say | translate). False when it isn't turned on. */
     function askCloud(env, msgs, kind, extra, maxTok) {
-      if (!cloudOn(env)) return false;
+      if (!cloudOn(env) || !env.N.cloudAsk) return false;
       var id = 'c' + (++cloudSeq) + '_' + now(); waiting[id] = { env: env, kind: kind, extra: extra || {}, brain: api, t0: now() };
       if (env.busy0) env.busy0(true);
-      if (env.cloudAsk) { env.cloudAsk(id, msgs, maxTok || 220, kind); return true; }
-      if (env.N && env.N.cloudAsk) { env.N.cloudAsk(id, JSON.stringify(msgs), maxTok || 220); return true; }
-      delete waiting[id]; if (env.busy0) env.busy0(false); return false;
+      env.N.cloudAsk(id, JSON.stringify(msgs), maxTok || 220); return true;
     }
     function cloudChat(text, env) {
+      if (mind && env.N && env.N.cloudStream) return mind.chat(text, env);   // 2.12: streaming + tools + reasoning + sources
       var msgs = [{ role: 'system', content: sys() }].concat(st.hist.slice(-12)); msgs.push({ role: 'user', content: String(text) });
       return askCloud(env, msgs, 'chat', { user: text });
     }
     function cloudPlan(text, env) {
+      if (mind && env.N && env.N.cloudStream) return mind.agent(text, env);   // 2.12: tool calling instead of a JSON plan
       var msgs = [{ role: 'system', content: sys() + '\nYou act on the phone ONLY through these commands (fill in the <...>): ' + CATALOG + '.\n' +
         'Reply with JSON only: {"steps":["command", ...], "say":"one short sentence for the user"}. Use [] for steps when the request is a question or chat, and put the answer in "say". If it is impossible on Android without root, or would spend money, use [] and say so honestly, offering the closest thing you can do.' }].concat(st.hist.slice(-6));
       msgs.push({ role: 'user', content: String(text) });
@@ -369,6 +366,7 @@
     function handle(text, env, o) {
       o = o || {}; var raw = String(text || '').trim(), s = norm(raw), m; if (!s) return false;
       var name = memRead().name || '';
+      if (!o.noLog) st.log = (st.log || []).concat([{ role: 'user', content: raw.slice(0, 200), at: now() }]).slice(-30);   // 2.12: for “summarize our conversation”
       // continuous conversation mode
       if (env.convo && /^(?:(?:turn on|start|enable|switch on) (?:the )?(?:continuous )?(?:conversation|chat) mode|(?:continuous )?conversation mode(?: on)?|keep listening|keep the conversation going|stay and talk|talk to me for a while)$/.test(s)) { env.convo(true); return true; }
       if (env.convo && /^(?:(?:turn off|stop|end|disable|switch off|exit) (?:the )?(?:continuous )?(?:conversation|chat) mode|conversation mode off|stop the conversation|end (?:the |our )?conversation)$/.test(s)) { env.convo(false); return true; }
@@ -424,6 +422,8 @@
         mm3.facts = mm3.facts.filter(function (x) { var fl = x.f.toLowerCase(); return !kw3.every(function (w) { return fl.indexOf(w) >= 0; }); });
         memWrite(mm3); env.say(mm3.facts.length < n0 ? 'Okay, I forgot what you told me about your ' + m[1] + '.' : 'I don\'t have anything about your ' + m[1] + '.'); return true;
       }
+      // 2.12: vision, reasoning, memory by topic, chat summaries, web answers with sources, "want me to remember that?" (assets/mind.js)
+      if (mind) { try { if (mind.handle(raw, s, env)) return true; } catch (e) { if (typeof console !== 'undefined') console.error('mind', e); } }
       // maths, units, currency
       if (isCurrency(s) && env.web) { env.web(raw); return true; }
       var cv = convert(raw, null);
@@ -519,7 +519,7 @@
     }
     function summarizeNotifs(env) {
       var N = env.N || {}, r = N.ability ? J(N.ability('notif_list', '{}')) : null;
-      if (!r || r.need || !r.items) { env.say(env.iosLimit || 'On iPhone I can\'t read your other apps\' notifications. Apple doesn\'t allow that for a home-screen web app.'); return; }
+      if (!r || r.need || !r.items) { env.say('I need notification access for that. Say “allow notification access”, or turn on the Notification reader in Setup.'); return; }
       var it = r.items; if (!it.length) { env.say('You\'re all caught up. No notifications.'); return; }
       var by = {}, order = []; it.forEach(function (x) { if (!by[x.app]) { by[x.app] = []; order.push(x.app); } by[x.app].push(x); });
       var parts = order.slice(0, 5).map(function (a) { var l = by[a], top = l[0]; return a + (l.length > 1 ? ' (' + l.length + ')' : '') + ': ' + ((top.title ? top.title + (top.text ? ', ' : '') : '') + (top.text || '')).slice(0, 80).replace(/[.!?\s]+$/, ''); });
@@ -529,7 +529,7 @@
     }
     function summarizeScreen(env, sum) {
       var N = env.N || {}, o = N.screenRead ? J(N.screenRead()) : null, items = (o && (o.items || o.nodes)) || [];
-      if (!o || o.error || !items.length) { env.say(env.iosLimit || 'I can\'t read what\'s on the screen of other apps on iPhone. If you want me to describe what the camera sees, say “what am I looking at” and I\'ll use the camera.'); return; }
+      if (!o || o.error || !items.length) { env.say('I need Voice navigation (the accessibility service) to read the screen. Say “fix navigation” to turn it on.'); return; }
       var texts = items.filter(function (x) { return x.t && (x.role === 'text' || x.t.length > 25); }).map(function (x) { return x.t; });
       var btns = items.filter(function (x) { return x.role === 'button' && x.t; }).map(function (x) { return x.t; }).slice(0, 6);
       var app = o.app || o.label || o.pkg || 'this app';
@@ -604,8 +604,8 @@
     api = {
       handle: handle, fallback: fallback, onCloud: onCloud, cloudOn: cloudOn, cloudChat: cloudChat, cloudPlan: cloudPlan, clarify: function (t, env) { return clarify(norm(t), env); },
       noteCmd: function (t) { t = String(t || '').trim(); if (!t || /^(?:do (?:that|it) again|again|(?:and |but )?(?:what|how) about)\b/i.test(t)) return; st.last = { text: t, at: now() }; },
-      noteReply: function (t) { if (t) st.reply = String(t); },
-      noteChat: function (u, a) { if (u) st.hist.push({ role: 'user', content: String(u).slice(0, 1000) }); if (a) st.hist.push({ role: 'assistant', content: String(a).slice(0, 1000) }); st.hist = st.hist.slice(-16); },
+      noteReply: function (t) { if (t) { st.reply = String(t); st.log = (st.log || []).concat([{ role: 'assistant', content: String(t).slice(0, 200), at: now() }]).slice(-30); } },
+      noteChat: function (u, a) { if (u) st.hist.push({ role: 'user', content: String(u).slice(0, 1000), at: now() }); if (a) st.hist.push({ role: 'assistant', at: now(), content: String(a).slice(0, 1000) }); st.hist = st.hist.slice(-40); },
       last: function () { return st.last; }, lastReply: function () { return st.reply; }, planning: function () { return !!st.plan; }, cancelPlan: function () { st.plan = null; },
       chatty: function (t, name) { var s = norm(t); return opinion(s) || smallTalk(s, name || memRead().name); },
       memory: {
@@ -613,17 +613,17 @@
         forget: function (i) { var m = memRead(); if (i === 'name') delete m.name; else m.facts.splice(i, 1); memWrite(m); },
         clear: function () { ls.setItem(MEM_KEY, JSON.stringify({ facts: [], topics: [], turns: [] })); st.hist = []; }
       },
-      lists: { all: lists, clear: function (n) { var L = lists(); delete L[n]; saveLists(L); } },
-      // 1.1: for the mind (reasoning, memory suggestions, sources, summaries)
-      mem: { read: memRead, write: memWrite }, sys: sys, you: you, hist: function () { return st.hist; }
+      lists: { all: lists, clear: function (n) { var L = lists(); delete L[n]; saveLists(L); } }
     };
+    if (root.PPMind && opt.mind !== false) mind = root.PPMind.create({ memRead: memRead, memWrite: memWrite, you: you, sys: sys, startPlan: startPlan, runPlan: runPlan, st: st, now: now, RISKY: RISKY, api: api, norm: norm, cloudOn: cloudOn, summarizeScreen: summarizeScreen });
+    api.mind = mind;
     return api;
   }
 
   root.PPBrain = {
     create: create, calc: calc, convert: convert, wordsToNum: wordsToNum, evalExpr: evalExpr, parseTranslate: parseTranslate, phrasebook: phrasebook,
     splitPlan: splitPlan, substitute: substitute, opinion: opinion, norm: norm, CATALOG: CATALOG,
-    onCloud: function (d) { if (typeof d === 'string') d = J(d); var w = d && waiting[d.id]; return w ? w.brain.onCloud(d) : false; }
+    onCloud: function (d) { if (typeof d === 'string') d = J(d); if (root.PPMind && d && root.PPMind.route('cloud', d)) return true; var w = d && waiting[d.id]; return w ? w.brain.onCloud(d) : false; }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PPBrain;
 })(typeof window !== 'undefined' ? window : this);

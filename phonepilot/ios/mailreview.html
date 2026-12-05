@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email cleanup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding-bottom:96px}
+header{padding:16px 16px 8px}h1{font-size:20px;margin:0 0 4px}.sub{color:#94a3b8;font-size:13px}
+.banner{margin:10px 16px;padding:12px;border-radius:12px;background:#1e3a2f;border:1px solid #2f6b4f}.banner.auto{background:#2b2440;border-color:#5b4b8a}
+.banner b{display:block;margin-bottom:4px}.banner button{margin-top:8px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;margin:18px 16px 6px}
+.it{display:flex;gap:10px;align-items:flex-start;margin:0 12px 6px;padding:10px;border-radius:12px;background:#1e293b}
+.it input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#ef4444}.it .t{flex:1;min-width:0}
+.who{font-weight:600}.subj{color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why{color:#94a3b8;font-size:12.5px}
+.it.keep{background:#172033}.it.keep .why{color:#86efac}.ak{background:none;border:1px solid #475569;color:#cbd5e1;border-radius:8px;font-size:12px;padding:3px 8px;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;background:#0b1222;border-top:1px solid #1e293b}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;background:#334155;color:#fff}.bar button{flex:1}.danger{background:#dc2626}.ok{background:#16a34a}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end}.sheet.on{display:flex}
+.sheet>div{background:#1e293b;width:100%;padding:18px;border-radius:16px 16px 0 0}.sheet p{color:#cbd5e1}.row{display:flex;gap:8px}.row button{flex:1}
+.it.enc{background:#13233a;border:1px solid #1e3a5f}.lock{font-size:20px;flex:none;width:22px;text-align:center}.why.enc{color:#7dd3fc;font-weight:600}
+details{margin:0 12px}summary{color:#94a3b8;padding:8px 4px}.empty{margin:30px 16px;color:#94a3b8;text-align:center}
+</style></head><body>
+<header><h1>Email cleanup</h1><div class="sub" id="sub">Loading…</div></header>
+<div id="banners"></div><div id="list"></div>
+<div class="bar"><button id="keepAll">Keep all</button><button class="danger" id="go">Move to Trash</button></div>
+<div class="sheet" id="sheet"><div><b id="qTitle">Move to Trash?</b><p id="qText"></p><div class="row"><button id="no">Cancel</button><button class="danger" id="yes">Move to Trash</button></div></div></div>
+<script src="ios15.js"></script>
+<script src="vaultls.js"></script><script src="mailsort.js"></script>
+<script>
+(function () {
+  var N = window.MailNative, M = window.PPMail, $ = function (i) { return document.getElementById(i); }, rv = null;
+  function J(s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ago(t) { var d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+  function save() { rv.lastAt = Date.now(); N.mailReviewSet(JSON.stringify(rv)); N.mailNotifyReview(); }
+  function row(x, i) {
+    if (x.enc) return '<div class="it keep enc" data-i="' + i + '"><span class="lock" aria-label="Encrypted">🔒</span><div class="t"><div class="who">' + esc(x.name) + ' <span class="why">· ' + ago(x.date) + '</span></div><div class="subj">' + esc(x.subject) +
+      '</div><div class="why enc">Encrypted, kept</div><div class="why">' + esc(x.reason) + '</div></div></div>';   // 2.7: no checkbox: encrypted / confidential mail can't be put in Trash from here
+    var keep = !x.checked && x.verdict !== 'delete';
+    return '<label class="it' + (keep ? ' keep' : '') + '" data-i="' + i + '"><input type="checkbox" data-i="' + i + '"' + (x.checked ? ' checked' : '') + '><div class="t"><div class="who">' + esc(x.name) +
+      ' <span class="why">· ' + ago(x.date) + '</span></div><div class="subj">' + esc(x.subject) + '</div><div class="why">' + esc(x.reason) + '</div>' +
+      (x.verdict === 'delete' ? '<button class="ak" data-ak="' + i + '">Always keep ' + esc(x.addr) + '</button>' : '') + '</div></label>';
+  }
+  function render() {
+    rv = J(N.mailReviewGet(), null);
+    if (!rv || !rv.items) { $('sub').textContent = 'No email check yet. Say “Hey Pilot, clean my email”.'; $('list').innerHTML = ''; $('go').disabled = true; return; }
+    var c = M.counts(rv), b = '';
+    [['autoTrashed', 'auto'], ['trashed', '']].forEach(function (k) { var t = rv[k[0]]; if (!t || !t.items || !t.items.length) return; if (k[0] === 'trashed' && rv.autoTrashed && t.at === rv.autoTrashed.at) return;
+      b += '<div class="banner ' + k[1] + '"><b>' + (t.undone ? 'Put ' + t.items.length + ' back in your inbox' : (t.auto ? 'Auto-deleted ' : 'Moved ') + t.items.length + ' to ' + esc(t.trash)) + '</b>' + esc(M.catLine(t.byCat || {})) +
+        (t.undone ? '' : '<br><span class="sub">Still recoverable in ' + esc(t.trash) + '.</span><br><button class="ok" data-undo="' + (t.auto ? 'auto' : 'last') + '">' + (t.auto ? 'Restore' : 'Undo') + '</button>') + '</div>'; });
+    $('banners').innerHTML = b;
+    $('sub').textContent = rv.done ? 'Done. ' + c.keep + ' kept.' : 'Checked ' + rv.scanned + ' newest emails' + (rv.account ? ' in ' + rv.account : '') + '. ' + c.del + ' ticked for Trash, ' + c.keep + ' kept. Nothing is deleted until you confirm.';
+    var del = [], maybe = [], keep = [];
+    rv.items.forEach(function (x, i) { if (x.trashed) return; if (x.checked) del.push(row(x, i)); else if (x.verdict === 'delete') maybe.push(row(x, i)); else keep.push(row(x, i)); });
+    var h = '';
+    if (!rv.done) {
+      h += '<h2>Ticked for Trash (' + del.length + ')</h2>' + (del.join('') || '<div class="empty">Nothing ticked.</div>');
+      if (maybe.length) h += '<h2>Maybe junk, left unticked (' + maybe.length + ')</h2>' + maybe.join('');
+    }
+    h += '<details' + (rv.done ? ' open' : '') + '><summary>Keeping ' + keep.length + ' (tap to see why)</summary>' + keep.join('') + '</details>';
+    $('list').innerHTML = h;
+    $('go').disabled = rv.done || !c.del; $('go').textContent = rv.done ? 'Done' : 'Move ' + c.del + ' to Trash'; $('keepAll').textContent = rv.done ? 'Close' : 'Keep all';
+  }
+  $('list').addEventListener('change', function (e) { var i = e.target.getAttribute('data-i'); if (i == null) return; var x = rv.items[+i]; if (x.enc) { e.target.checked = false; return; } x.checked = e.target.checked;
+    if (!x.checked && x.verdict === 'delete') x.reason = x.reason.replace(/^(you unticked it: )?/, 'you unticked it: '); save(); render(); });
+  document.body.addEventListener('click', function (e) {
+    var ak = e.target.getAttribute && e.target.getAttribute('data-ak'), u = e.target.getAttribute && e.target.getAttribute('data-undo');
+    if (ak != null) { e.preventDefault(); var x = rv.items[+ak]; N.mailRulesSet(JSON.stringify(M.learn(J(N.mailRules(), {}), 'keep', x.addr))); var n = M.keepFrom(rv, x.addr); save(); render(); toast('I\'ll always keep email from ' + x.addr + (n > 1 ? ' (' + n + ' unticked)' : '') + '.'); }
+    if (u) { e.target.disabled = true; e.target.textContent = 'Putting them back…'; N.mailUndo('mr' + Date.now(), u); }
+  });
+  function toast(t) { $('sub').textContent = t; }
+  $('go').onclick = function () { var c = M.counts(rv); $('qTitle').textContent = 'Move ' + c.del + (c.del === 1 ? ' email' : ' emails') + ' to Trash?';
+    $('qText').textContent = M.catLine(c.byCat) + '. They go to your mail Trash (recoverable, nothing is permanently deleted), and you can tap Undo afterwards.'; $('sheet').classList.add('on'); };
+  $('no').onclick = function () { $('sheet').classList.remove('on'); };
+  $('yes').onclick = function () { $('sheet').classList.remove('on'); $('go').disabled = true; $('go').textContent = 'Moving…'; N.mailTrashReview('mr' + Date.now(), 'confirm'); };
+  $('keepAll').onclick = function () { if (rv && !rv.done) N.mailKeepAll(); N.close(); };
+  window.MR = { render: render, on: function (d) { render(); if (d && d.ok === false && d.error) toast('Couldn\'t do that: ' + d.error); } };
+  render();
+})();
+</script></body></html>

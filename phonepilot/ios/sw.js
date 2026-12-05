@@ -1,26 +1,67 @@
-/* Wonder Assistant iOS service worker — caches the app shell for offline use. */
-var CACHE = 'wonder-ios-v4';
+/* Wonder Assistant iOS 1.2 service worker — app shell only. WASM and GGUFs are fetched on demand. */
+var CACHE = 'wonder-ios-v12';
 var SHELL = [
-  './',
-  './index.html',
-  './style.css',
-  './manifest.webmanifest',
-  './apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/favicon-32.png',
-  './js/mouth.js',
-  './js/face.js',
-  './js/brain.js',
-  './js/store.js',
-  './js/voice.js',
-  './js/talk.js',
-  './js/cloud.js',
-  './js/web.js',
-  './js/mind.js',
-  './js/skills.js',
-  './js/camera.js',
-  './js/app.js'
+  "./",
+  "./index.html",
+  "./style.css",
+  "./manifest.webmanifest",
+  "./apple-touch-icon.png",
+  "./version.json",
+  "./ios-version.json",
+  "./abilities.js",
+  "./app.js",
+  "./apps.js",
+  "./assist_core.js",
+  "./assistant.js",
+  "./autopilot.js",
+  "./bg.js",
+  "./brain.js",
+  "./brain_ui.js",
+  "./clipvoice.js",
+  "./conversation.js",
+  "./creator.js",
+  "./creator_ui.js",
+  "./dialog.js",
+  "./face.js",
+  "./health.js",
+  "./icons/apple-touch-icon.png",
+  "./icons/favicon-32.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./ios15.js",
+  "./learn.js",
+  "./mail_ui.js",
+  "./mailreview.html",
+  "./mailsort.js",
+  "./mind.js",
+  "./mini.html",
+  "./mini.js",
+  "./mock.js",
+  "./mouth.js",
+  "./navbubble.js",
+  "./noise.js",
+  "./opts.js",
+  "./parser.js",
+  "./perms.html",
+  "./power_ui.js",
+  "./safari-boot.js",
+  "./safari-bridge.js",
+  "./safari-cloud.js",
+  "./safari-llm.js",
+  "./safari-vault.js",
+  "./self.js",
+  "./selfui.js",
+  "./settings.html",
+  "./settings.js",
+  "./songs.js",
+  "./sw.js",
+  "./talk.js",
+  "./talkface.html",
+  "./talkface.js",
+  "./vaultls.js",
+  "./voice.js",
+  "./voices19.js",
+  "./webanswer.js"
 ];
 
 self.addEventListener('install', function (e) {
@@ -38,6 +79,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // Never precache huge wasm / model files; still allow runtime cache after first use.
   e.respondWith(
     caches.match(req).then(function (hit) {
       var live = fetch(req).then(function (res) {

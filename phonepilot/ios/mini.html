@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;font-family:system-ui,Roboto,sans-serif;color:#e5e7eb;height:100%}
+.card{background:rgba(17,24,39,.97);border:1px solid #2d3748;border-radius:22px;padding:12px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+.hd{display:flex;align-items:center;gap:8px}
+.hd b{font-size:15px;flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block}
+.dot.warn{background:#f59e0b}.dot.bad{background:#ef4444}
+.ib{background:#1f2937;border:0;color:#cbd5e1;border-radius:12px;height:32px;min-width:32px;padding:0 10px;font-size:13px}
+.reply{background:#0b1220;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35;min-height:44px;max-height:132px;overflow:auto}
+.reply small{color:#94a3b8;display:block;margin-bottom:2px;font-size:11px}
+.live{font-size:12px;color:#a5b4fc;min-height:16px}
+.row{display:flex;gap:8px;align-items:center}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#5b5bf7,#9b4dff);color:#fff;font-size:22px;flex:none}
+.mic.on{box-shadow:0 0 0 4px rgba(52,211,153,.6);animation:p 1.2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 8px rgba(52,211,153,.25)}}
+input{flex:1;min-width:0;background:#0b1220;border:1px solid #334155;border-radius:14px;color:#fff;padding:12px;font-size:15px;outline:none}
+.go{background:#4f46e5;border:0;color:#fff;border-radius:14px;height:44px;padding:0 14px;font-size:15px}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t{background:#1f2937;border:0;border-radius:14px;color:#cbd5e1;padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.t span{font-size:19px}.t.on{background:#4338ca;color:#fff}
+.vol{display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8}
+.vol input[type=range]{flex:1;padding:0;border:0;background:transparent;accent-color:#818cf8}
+.vb{background:#1f2937;border:0;color:#fff;border-radius:10px;width:34px;height:30px;font-size:16px}
+.frow{display:flex;gap:10px;align-items:stretch}.frow .reply{flex:1;min-width:0}.faceWrap{flex:none;display:flex;align-items:center}.faceWrap.hidden{display:none}#faceMini{width:72px;height:61px}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style></head>
+<body>
+<div class="card" id="card">
+  <div class="hd"><span class="dot" id="navDot" title="Voice navigation"></span><b>Wonder Assistant</b>
+    <button class="ib" id="bSet" title="Settings" aria-label="Settings">⚙</button><button class="ib" id="bFull" title="Open full app">Open app</button><button class="ib" id="bClose" aria-label="Close">✕</button></div>
+  <div class="frow"><div class="faceWrap"><canvas id="faceMini" class="face" width="200" height="170" aria-label="Wonder Assistant robot face"></canvas></div>
+  <div class="reply" id="reply"><small id="replyHd">Last reply</small><span id="replyText">Hi! Tap the mic or type a command.</span></div></div>
+  <div class="live" id="live"></div>
+  <div class="row"><button class="mic" id="mic" aria-label="Talk">🎙</button><input id="txt" aria-label="Ask or tell me anything" placeholder="Ask or tell me anything…" autocomplete="off"><button class="go" id="send">Go</button></div>
+  <div class="tg">
+    <button class="t" id="tTorch"><span>🔦</span>Flashlight</button>
+    <button class="t" id="tDnd"><span>🌙</span>DND</button>
+    <button class="t" id="tAuto"><span>🤖</span>Autopilot</button>
+    <button class="t" id="tFree"><span>👂</span>Hands-free</button>
+  </div>
+  <div class="vol"><span>🔊</span><button class="vb" id="vDown" aria-label="Volume down">−</button><input type="range" id="vol" aria-label="Volume" min="0" max="100" step="5"><button class="vb" id="vUp" aria-label="Volume up">+</button><span id="volPct">–</span></div>
+</div>
+<script src="ios15.js"></script>
+<script src="vaultls.js"></script><script src="opts.js"></script>
+<script src="settings.js"></script>
+<script src="parser.js"></script>
+<script src="learn.js"></script>
+<script src="dialog.js"></script>
+<script src="assist_core.js"></script>
+<script src="apps.js"></script>
+<script src="self.js"></script>
+<script src="webanswer.js"></script>
+<script src="songs.js"></script>
+<script src="talk.js"></script>
+<script src="mind.js"></script><script src="brain.js"></script>
+<script src="mailsort.js"></script>
+<script src="abilities.js"></script>
+<script src="creator.js"></script>
+<script src="mini.js"></script>
+<script src="mouth.js"></script>
+<script src="face.js"></script>
+<script src="voice.js"></script>
+<script src="bg.js"></script>
+<script>if (window.PPFace) PPFace.mount(document.getElementById('faceMini'));</script>
+</body></html>

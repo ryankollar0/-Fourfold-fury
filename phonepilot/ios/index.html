@@ -3,226 +3,595 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f17">
+<title>Wonder Assistant</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wonder">
-<meta name="application-name" content="Wonder Assistant">
-<meta name="description" content="Wonder Assistant for iPhone — chat, talk back, memory, and help from your Home Screen.">
-<title>Wonder Assistant</title>
+<meta name="theme-color" content="#0d1320">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+#wonderBoot{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));background:#0d1320;color:#e8eefc;font:16px/1.4 -apple-system,system-ui,sans-serif;text-align:center}
+#wonderBoot.hidden{display:none}
+</style>
 </head>
 <body>
+<div id="wonderBoot" role="status">Starting Wonder Assistant…</div>
 <header class="top">
-  <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2a1.7 1.7 0 0 1 1.7 1.7v2.2a1.7 1.7 0 0 1-3.4 0V9.9A1.7 1.7 0 0 1 12 8.2zM9.4 12a2.6 2.6 0 0 0 5.2 0M12 14.6v1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-    <div><div class="title">Wonder Assistant</div><div class="sub" id="hdrSub">iPhone · Chat · Voice</div></div>
-  </div>
-  <div class="hchips">
-    <span class="chip" id="chipTalk"><span class="statusdot" id="talkDot"></span>Talk back</span>
-    <span class="chip" id="chipNet">--</span>
-  </div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2a1.7 1.7 0 0 1 1.7 1.7v2.2a1.7 1.7 0 0 1-3.4 0V9.9A1.7 1.7 0 0 1 12 8.2zM9.4 12a2.6 2.6 0 0 0 5.2 0M12 14.6v1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+    <div><div class="title">Wonder Assistant</div><div class="sub" id="hdrSub">Monitor · Control · Voice</div></div></div>
+  <div class="hchips"><span class="chip" id="chipBat">--%</span><span class="chip" id="chipNet">--</span></div>
 </header>
 
 <main>
-<!-- VOICE -->
-<section id="tab-voice" class="tab active">
+<!-- MONITOR -->
+<section id="tab-monitor" class="tab active">
   <div class="card intro hidden" id="aiIntro" role="region" aria-labelledby="aiIntroT">
     <div class="ctitle" id="aiIntroT">Welcome to Wonder Assistant</div>
     <ul class="introList">
-      <li><span aria-hidden="true">✅</span><span><b>Works right away on this iPhone.</b> Free, no account: chat, memory, maths, notes, timers and translations, and your data stays on this iPhone.</span></li>
-      <li><span aria-hidden="true">☁️</span><span><b>Want smarter answers?</b> Add your own key from xAI, OpenAI, Anthropic, Google or OpenRouter. It's encrypted on this iPhone, and the service bills you for what you use.</span></li>
-      <li><span aria-hidden="true">📴</span><span><b>No internet?</b> I keep working with my on-device brain. Downloadable offline AI models are on Android only.</span></li>
+      <li><span aria-hidden="true">✅</span><span><b>Works right away, on your phone.</b> Free, no account, and your chats stay on this phone.</span></li>
+      <li><span aria-hidden="true">☁️</span><span><b>Want smarter answers?</b> Add your own key from xAI, OpenAI, Anthropic, Google or OpenRouter. It's encrypted on this phone, and the service bills you for what you use.</span></li>
+      <li><span aria-hidden="true">📥</span><span><b>Want AI with no internet?</b> Download a small offline brain (about 400 MB) or the 1.7B model (about 1.3 GB) on Wi-Fi. Optional. The file is checked (sha256) before I keep it.</span></li>
     </ul>
-    <div class="row2"><button class="btn sm" type="button" id="aiIntroKey">Add a key</button><button class="btn sm ghost" type="button" id="aiIntroOk">Got it</button></div>
+    <div class="row2"><button class="btn sm" id="aiIntroKey">Add a key</button><button class="btn sm ghost" id="aiIntroModels">Offline models</button><button class="btn sm ghost" id="aiIntroOk">Got it</button></div>
   </div>
-  <div class="banner install-banner" id="installBanner">
-    <b>Add Wonder Assistant to your Home Screen</b>
-    In Safari, tap the Share button, then <b>Add to Home Screen</b>. That’s how you install it on iPhone — there’s no App Store build of this version.
-    <div class="row2"><button class="btn sm" type="button" id="installHow">How to install</button><button class="btn sm ghost" type="button" id="installHide">Not now</button></div>
+  <div class="card navh" id="navHealth">
+    <div class="ctitle">Voice control health <span class="right" id="nhBadge">--</span></div>
+    <div class="nhrow"><span class="nhd" id="nhNavDot"></span><span>Voice navigation</span><b id="nhNav">--</b></div>
+    <div class="nhrow"><span class="nhd" id="nhBgDot"></span><span>Background listening</span><b id="nhBg">--</b></div>
+    <div class="nhrow"><span class="nhd" id="nhBubDot"></span><span>Floating bubble</span><b id="nhBub">--</b></div>
+    <div class="nhrow"><span class="nhd" id="nhFbDot"></span><span>Fallback when off</span><b id="nhFb">--</b></div>
+    <div class="row2" style="justify-content:flex-start;margin-top:8px"><button class="btn sm hidden" id="nhFix">Fix now</button><button class="btn sm ghost" id="nhMore">Details</button></div>
   </div>
+  <div class="grid2">
+    <div class="card battery">
+      <div class="ctitle">Battery</div>
+      <div class="ringwrap"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="batRing"/></svg>
+        <div class="ringtxt"><div class="big" id="batPct">--</div><div class="small" id="batState">--</div></div></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Battery details</div>
+      <div class="kv"><span>Temperature</span><b id="batTemp">--</b></div>
+      <div class="kv"><span>Health</span><b id="batHealth">--</b></div>
+      <div class="kv"><span>Voltage</span><b id="batVolt">--</b></div>
+      <div class="kv"><span>Current</span><b id="batCur">--</b></div>
+      <div class="kv"><span>Source</span><b id="batPlug">--</b></div>
+      <div class="kv"><span>Full in</span><b id="batEta">--</b></div>
+    </div>
+  </div>
+  <div class="card" id="pwCard" aria-labelledby="pwTitle">
+    <div class="ctitle" id="pwTitle">Wonder Assistant's battery use <span class="right" id="pwBadge">--</span></div>
+    <div class="kv"><span>Processor (one core)</span><b id="pwCpu">--</b></div>
+    <div class="kv"><span>Microphone on</span><b id="pwMic">--</b></div>
+    <div class="kv"><span>Listening now</span><b id="pwListen">--</b></div>
+    <div class="crow"><span>Eco mode</span><select id="pwEco" aria-label="Eco mode"><option value="auto">Auto (Battery Saver or ≤15%)</option><option value="on">On</option><option value="off">Off</option></select></div>
+    <label class="sw"><input type="checkbox" id="pwScreenOff"><i></i> Listen with the screen off</label>
+    <label class="sw"><input type="checkbox" id="pwPocket" checked><i></i> Pause in a pocket or face down</label>
+    <p class="muted small" id="pwNote">Eco mode: cheap sound check before the speech recognizer, the talking face and animations rest, idle voice/AI engines are freed after 1 minute, checks run less often. With the screen off I stop listening unless you turn that on. Ask “how much battery are you using?”</p>
+  </div>
+  <div class="card">
+    <div class="ctitle">Storage <span class="right" id="stoTxt">--</span></div>
+    <div class="bar"><div id="stoBar"></div></div>
+    <div class="ctitle mt">Memory (RAM) <span class="right" id="ramTxt">--</span></div>
+    <div class="bar violet"><div id="ramBar"></div></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Network <span class="right" id="netType">--</span></div>
+    <div class="netrow">
+      <div class="sig" id="sigBars"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="netinfo"><div id="netLine1">--</div><div class="muted" id="netLine2">--</div></div>
+    </div>
+    <div class="kv"><span>Wi-Fi today / month</span><b id="dataWifi">--</b></div>
+    <div class="kv"><span>Mobile today / month</span><b id="dataMob">--</b></div>
+    <div class="kv"><span>Since boot ↓ / ↑</span><b id="dataBoot">--</b></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">CPU <span class="right" id="cpuTxt">--</span></div>
+    <div class="cores" id="cpuCores"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Screen time today <span class="right" id="stTotal">--</span></div>
+    <div id="usageList"></div>
+    <div id="usageGrant" class="grantbox hidden">See which apps you use most. Android requires you to allow <b>Usage access</b> for Wonder Assistant first.<button class="btn" data-grant="usage">Grant Usage Access</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Device</div>
+    <div id="devInfo"></div>
+  </div>
+</section>
+
+<!-- CONTROLS -->
+<section id="tab-controls" class="tab">
+  <div class="tiles">
+    <button class="tile" id="tTorch"><div class="ti">🔦</div><div>Flashlight</div><small>Off</small></button>
+    <button class="tile" id="tDnd"><div class="ti">🌙</div><div>Do Not Disturb</div><small>Off</small></button>
+    <button class="tile" id="tRot"><div class="ti">🔄</div><div>Rotation lock</div><small>Off</small></button>
+    <button class="tile" id="tWifi"><div class="ti">📶</div><div>Wi-Fi</div><small>Panel</small></button>
+    <button class="tile" id="tBt"><div class="ti">🔵</div><div>Bluetooth</div><small>Panel</small></button>
+    <button class="tile" data-panel="airplane"><div class="ti">✈️</div><div>Airplane</div><small>Settings</small></button>
+    <button class="tile" data-panel="location"><div class="ti">📍</div><div>Location</div><small>Settings</small></button>
+    <button class="tile" data-panel="internet"><div class="ti">🌐</div><div>Mobile data</div><small>Panel</small></button>
+    <button class="tile" data-panel="hotspot"><div class="ti">📡</div><div>Hotspot</div><small>Settings</small></button>
+  </div>
+  <div class="card">
+    <div class="ctitle">Ringer</div>
+    <div class="seg" id="ringerSeg"><button data-r="normal">🔔 Sound</button><button data-r="vibrate">📳 Vibrate</button><button data-r="silent">🔕 Silent</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Volume</div>
+    <div class="slider"><label>🎵 Media</label><input type="range" min="0" max="15" data-vol="media" aria-label="Media volume"><span></span></div>
+    <div class="slider"><label>📞 Ring</label><input type="range" min="0" max="7" data-vol="ring" aria-label="Ring volume"><span></span></div>
+    <div class="slider"><label>⏰ Alarm</label><input type="range" min="0" max="7" data-vol="alarm" aria-label="Alarm volume"><span></span></div>
+    <div class="slider"><label>💬 Notify</label><input type="range" min="0" max="7" data-vol="notification" aria-label="Notification volume"><span></span></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Brightness <label class="sw right"><input type="checkbox" id="autoBright"><i></i> Auto</label></div>
+    <div class="slider"><label>☀️</label><input type="range" min="1" max="255" id="bright" aria-label="Screen brightness"><span id="brightTxt"></span></div>
+    <div id="wsGrant" class="grantbox hidden">To change system brightness and rotation lock, Android needs you to allow <b>Modify system settings</b>. Until then, brightness only changes inside Wonder Assistant.<button class="btn" data-grant="writeSettings">Allow</button></div>
+    <div id="dndGrant" class="grantbox hidden">Do Not Disturb and Silent mode need <b>Do Not Disturb access</b>.<button class="btn" data-grant="dnd">Allow</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Media</div>
+    <div class="row3"><button class="rbtn" data-media="previous" aria-label="Previous track">⏮</button><button class="rbtn big" data-media="playpause" aria-label="Play or pause">⏯</button><button class="rbtn" data-media="next" aria-label="Next track">⏭</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Navigation <span class="right muted" id="a11yState">needs Voice navigation</span></div>
+    <div class="navgrid">
+      <button data-ga="back">◀ Back</button><button data-ga="home">⬤ Home</button><button data-ga="recents">▢ Recents</button>
+      <button data-ga="notifications">🔔 Shade</button><button data-ga="quick_settings">⚙ Quick</button><button data-ga="lock">🔒 Lock</button>
+      <button data-ga="screenshot">📸 Shot</button><button data-ga="scroll_down">⇩ Scroll</button><button data-ga="scroll_up">⇧ Scroll</button>
+    </div>
+  </div>
+</section>
+
+<!-- VOICE -->
+<section id="tab-voice" class="tab">
   <div class="voicehero hasface">
     <div class="faceWrap" id="faceMainWrap"><canvas role="img" aria-label="Wonder Assistant's face" id="faceMain" class="face" width="200" height="170"></canvas></div>
-    <div class="live dim" id="liveText">Tap the mic and speak</div>
-    <button id="mic" class="mic" type="button" aria-label="Talk to Wonder Assistant"><span class="pulse" id="micPulse"></span>
+    <div class="live" id="liveText">Tap the mic and speak</div>
+    <button id="mic" class="mic" aria-label="Talk to Wonder Assistant"><span class="pulse" id="micPulse"></span>
       <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M8.5 20.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <div class="confirm hidden" id="confirmBox"><div id="confirmQ"></div><div class="row2"><button class="btn ok" type="button" id="cYes">Yes</button><button class="btn ghost" type="button" id="cNo">No</button></div></div>
-    <form id="typeForm" class="typebox"><input id="typeIn" placeholder="…or type a command" autocomplete="off" enterkeyhint="send" aria-label="Type a command"><button class="btn" type="submit">Go</button></form>
+    <div class="confirm hidden" id="confirmBox"><div id="confirmQ"></div><div class="row2"><button class="btn ok" id="cYes">Yes</button><button class="btn ghost" id="cNo">No</button></div></div>
     <div class="vopts">
+      <label class="sw"><input type="checkbox" id="optWake"><i></i> “Hey Pilot” / “Hey Wonder” hands-free</label>
       <label class="sw"><input type="checkbox" id="optSpeak" checked aria-describedby="speakHint"><i></i> Talk back (spoken replies)</label>
-      <div class="row2" style="margin-top:0;width:100%;max-width:360px"><button class="btn sm" id="speakTest" type="button">Test talk back</button><span class="dim" id="speakHint" role="status" aria-live="polite" style="font-size:13px;text-align:left;flex:1">Answers are read out loud after you speak or type.</span></div>
-      <label class="sw"><input type="checkbox" id="optConvoAuto" checked><i></i> Keep the conversation going while this app is open</label>
+      <div class="row" style="gap:8px;align-items:center"><button class="btn sm" id="speakTest" type="button" aria-label="Test talk back: speak a sample reply">Test talk back</button><span class="dim" id="speakHint" role="status" aria-live="polite" style="font-size:13px;text-align:left">Answers are read out loud after a command or “Hey Pilot”.</span></div>
+      <label class="sw"><input type="checkbox" id="optHandsFree"><i></i> Hands-free: no wake phrase (opt-in)</label>
     </div>
-    <div class="convstate off" id="convState">iPhone has no always-on wake word. Tap the mic, or say “let’s talk” after you start.</div>
+    <div class="convstate" id="convState"></div>
+    <form id="typeForm" class="typebox"><input id="typeIn" aria-label="Type a command" placeholder="…or type a command" autocomplete="off"><button class="btn">Go</button></form>
   </div>
   <div class="chips" id="suggest"></div>
   <div class="card log" id="log" role="log" aria-label="Conversation"></div>
+  <div class="card conv">
+    <div class="ctitle">Auto-confirm texts &amp; calls</div>
+    <p class="muted small">Skip the “are you sure?” question. Wonder Assistant reads back who it's texting or calling (and the message), counts down, then sends the text or places the call itself. Say “stop”, “cancel” or “no”, or tap <b>Cancel</b>, to stop it. If more than one contact could match, it still asks which one.</p>
+    <label class="sw"><input type="checkbox" id="optAutoText"><i></i> Auto-confirm texts (sends the SMS directly)</label>
+    <label class="sw"><input type="checkbox" id="optAutoCall"><i></i> Auto-confirm calls (dials directly)</label>
+    <div class="crow"><span>Countdown before sending</span><select id="optAutoDelay" aria-label="Countdown before sending"><option value="0">none</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="7">7 s</option><option value="10">10 s</option></select></div>
+    <div class="ctitle" style="margin-top:10px;font-size:13px">Recently auto-sent</div>
+    <div id="acHist" class="aclog"></div>
+  </div>
+  <div class="card conv">
+    <div class="ctitle">Hands-free &amp; conversation</div>
+    <p class="muted small">You only need “Hey Pilot” (or “Hey Wonder”, or “Wonder Assistant”) to start. After Wonder Assistant answers you, it keeps listening for a few seconds so you can just keep talking. Nothing else wakes it. If you want to talk without the phrase, turn on <b>Hands-free</b> (off by default, and paused while a Bluetooth device is connected) or say “stay listening”, until you say “stop listening”.</p>
+    <label class="sw"><input type="checkbox" id="optFollow"><i></i> Listen for a follow-up after each reply</label>
+    <div class="crow"><span>Follow-up window</span><select id="optFollowSec" aria-label="Follow-up window"><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+    <div class="crow"><span>Always listening turns off after</span><select id="optAutoOff" aria-label="Always listening turns off after"><option value="2">2 min quiet</option><option value="5">5 min quiet</option><option value="10">10 min quiet</option><option value="30">30 min quiet</option><option value="0">never</option></select></div>
+    <label class="sw"><input type="checkbox" id="optTone"><i></i> Play a short tone when I start listening</label>
+    <label class="sw"><input type="checkbox" id="optKeepScreen"><i></i> Keep the screen on while always listening</label>
+    <label class="sw"><input type="checkbox" id="optBgListen"><i></i> Keep listening when Wonder Assistant is closed</label>
+    <label class="sw"><input type="checkbox" id="optAnswerBg"><i></i> Answer in background</label>
+    <p class="muted small" id="answerBgNote">On: when you talk to me from another app, I answer out loud and do it right there. You stay in your app, and the reply also shows as a small notification. I only open Wonder Assistant when you say “open Wonder Assistant” or say yes when I offer. Off: I open Wonder Assistant to answer, like before 2.0.</p>
+    <label class="sw"><input type="checkbox" id="optMuteBeep"><i></i> Mute the listening beep (when nothing is playing)</label>
+    <div class="row musicRow" id="musicRow"><span>While I listen</span>
+      <select id="optMusicMode" aria-label="While I listen to you, your music">
+        <option value="keep">Keep music playing</option><option value="duck">Lower music</option><option value="pause">Pause music</option>
+      </select></div>
+    <p class="muted small" id="musicNote">Hearing sounds or chatter never touches your music. Only after “Hey Pilot” do I lower it (or keep or pause it, as set here) while you give the command and I answer, then it goes straight back.</p>
+    <div class="convstate" id="bgState" style="text-align:left;margin:4px 0 8px"></div>
+    <p class="muted small">With <b>Keep listening when closed</b> on, Wonder Assistant keeps the mic open in the background, even with the screen off or the app swiped away, and answers you over the app you're using (Answer in background). Android shows the green mic dot and a notification with <b>Pause listening</b> whenever it does. It pauses during calls, when another app records, and when Autopilot's battery rules say so. It uses more battery. Tip: add the <b>Talk to Pilot</b> Quick Settings tile, or use <b>Talk</b> on the Wonder Assistant notification, to start talking with one tap. Autopilot pauses always-listening at night, on low battery or in Battery Saver (rule “Hands-free saver”).</p>
+  </div>
+  <div class="card conv" id="noiseCard">
+    <div class="ctitle">Bluetooth &amp; noise <span class="right small" id="nzRoute">…</span></div>
+    <p class="muted small">Wonder Assistant stays quiet until it hears your wake phrase, then gives a short chime and listens for your command for 8 seconds. You can say it all in one go too: “Hey Pilot, skip song” or “Hey Wonder, skip song”. Music, passengers, the radio, road noise and Wonder Assistant's own voice are filtered out.</p>
+    <div class="crow"><span>Microphone</span><b id="nzMic" class="small">…</b></div>
+    <div class="nzmeter"><div class="nzbar"><i id="nzLevel"></i><b id="nzFloor"></b><u id="nzThr"></u></div><div class="crow small"><span id="nzMeterTxt" class="muted">Noise meter off</span><button class="btn sm ghost" id="nzMeterBtn">Show live meter</button></div></div>
+    <div class="crow"><span>Sensitivity</span><span class="small muted">picky</span><input type="range" id="nzSens" aria-label="Wake phrase sensitivity" min="0" max="10" step="1" style="flex:1"><span class="small muted">eager</span></div>
+    <div class="row2"><button class="btn sm" id="nzCal">Calibrate noise</button><button class="btn sm ghost" id="nzReset">Reset learning</button></div>
+    <div class="muted small" id="nzCalMsg" style="margin:6px 0"></div>
+    <label class="sw"><input type="checkbox" id="nzWakeReq" checked><i></i> Wake phrase required (recommended)</label>
+    <label class="sw"><input type="checkbox" id="nzBtForce" checked><i></i> Always require it when Bluetooth is connected</label>
+    <div class="crow"><span>Wake phrase</span><input id="nzPhrase" aria-label="Wake phrase" class="nzin" maxlength="30" autocomplete="off"><button class="btn sm ghost" id="nzPhraseSave">Save</button></div>
+    <div class="crow"><span>Your wake samples: <b id="nzSamples">0</b>/5</span><span><button class="btn sm" id="nzRecWake">Record sample</button> <button class="btn sm ghost" id="nzClearWake">Clear</button></span></div>
+    <div class="muted small" id="nzWakeMsg"></div>
+    <div class="crow"><span>Noise gate (filter audio before transcribing)</span><select id="nzGate" aria-label="Noise gate"><option value="auto">Auto (saves battery)</option><option value="on">Always</option><option value="off">Off</option></select></div>
+    <label class="sw"><input type="checkbox" id="nzBtMic" checked><i></i> Use the headset / car microphone when available</label>
+    <label class="sw"><input type="checkbox" id="nzVoice"><i></i> Only respond to my voice (voice match, beta)</label>
+    <div class="crow"><span class="small muted" id="nzVoiceTxt">Not set up</span><button class="btn sm" id="nzEnroll">Teach my voice</button></div>
+    <div class="ctitle" style="margin-top:10px;font-size:13px">Ignored lately <span class="right small muted" id="nzStats"></span></div>
+    <div id="nzIgnored" class="aclog"><div class="muted small">Nothing yet.</div></div>
+    <p class="muted small">Say “that wasn't for you” or “stop listening to that” when Wonder Assistant reacts to something you didn't mean, and it gets pickier about it. Tap <b>That was for me</b> on anything it ignored to make it less picky. Voice match and your wake samples are stored only on this phone.</p>
+  </div>
+  <div class="card">
+    <div class="ctitle">What you can say</div>
+    <div id="helpList" class="help"></div>
+  </div>
+  <div class="card" id="voiceCard">
+    <div class="ctitle">Voice &amp; face</div>
+    <div class="muted small" id="vcNow"></div>
+    <div class="vsub">Style</div>
+    <div class="vchips" id="vcPresets" role="group" aria-label="Voice style"></div>
+    <div class="slider"><label for="vcPitch">Pitch</label><input type="range" id="vcPitch" min="0.5" max="2" step="0.05" aria-label="Pitch"><span id="vcPitchV"></span></div>
+    <div class="slider"><label for="vcRate">Speed</label><input type="range" id="vcRate" min="0.5" max="2.5" step="0.05" aria-label="Speed"><span id="vcRateV"></span></div>
+    <div class="row2" style="justify-content:flex-start"><button class="btn sm" id="vcPreview">▶ Preview</button><button class="btn sm ghost" id="vcInstall">Install more voices</button><button class="btn sm ghost" id="vcTts">Text-to-speech settings</button></div>
+    <div class="vsub">Voices on this phone</div>
+    <div id="vcList"></div>
+    <p class="muted small">All voices and effects run on your phone. Robot, Retro computer and Whisper-soft are made on the phone from the voice you pick. Say “use a robot voice”, “talk deeper”, “talk faster” or “next voice”.</p>
+    <div class="vsub">Robot face</div>
+    <label class="sw"><input type="checkbox" id="optFace"><i></i> Show the robot face</label>
+    <label class="sw"><input type="checkbox" id="optTalkFace"><i></i> Show talking face over other apps</label>
+    <p class="muted small" id="talkFaceNote">When I speak while you're in another app, my face pops up next to the bubble and hides when I'm done. Drag it, tap for the mini panel, long-press to dismiss. Locked screen: voice only.</p>
+    <button class="btn sm hidden" id="talkFaceAllow">Allow “Display over other apps”</button>
+    <div class="fstyles" id="faceStyles" role="group" aria-label="Face style">
+      <button data-face="classic" aria-label="Classic Bot face"><canvas role="img" aria-label="Wonder Assistant's face" data-style="classic" class="face" width="200" height="170"></canvas><small>Classic Bot</small></button>
+      <button data-face="visor" aria-label="Visor face"><canvas role="img" aria-label="Wonder Assistant's face" data-style="visor" class="face" width="200" height="170"></canvas><small>Visor</small></button>
+      <button data-face="crt" aria-label="Retro CRT face"><canvas role="img" aria-label="Wonder Assistant's face" data-style="crt" class="face" width="200" height="170"></canvas><small>Retro CRT</small></button>
+    </div>
+  </div>
+  <div class="card" id="cvCard">
+    <div class="ctitle">My voices <span class="right muted small" id="cvCount"></span></div>
+    <p class="muted small">Build your own named voices: pick any voice, then set pitch, speed, an effect and how strong it is. Your voices work everywhere I speak. Say “use my voice Captain Robo” or “switch to Captain Robo”.</p>
+    <div id="cvList"></div>
+    <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm" id="cvNew">+ New voice</button><button class="btn sm" id="cvFromClip">🎬 From a video or audio clip</button><button class="btn sm ghost" id="cvImport">Import voice file</button><button class="btn sm ghost" id="cvExportAll">Export all</button><button class="btn sm ghost" id="cvShareAll">Share</button></div>
+    <div id="cvEditor" class="cved hidden" role="group" aria-labelledby="cvEdTitle">
+      <div class="vsub" id="cvEdTitle">New voice</div>
+      <label class="fld" for="cvName">Name</label><input id="cvName" class="inp" maxlength="40" placeholder="e.g. Captain Robo" autocomplete="off">
+      <label class="fld" for="cvBase">Base voice</label><select id="cvBase" class="inp"></select>
+      <div class="slider"><label for="cvPitch">Pitch</label><input type="range" id="cvPitch" min="0.5" max="2" step="0.05"><span id="cvPitchV"></span></div>
+      <div class="slider"><label for="cvRate">Speed</label><input type="range" id="cvRate" min="0.5" max="2.5" step="0.05"><span id="cvRateV"></span></div>
+      <div class="vsub">Effect</div>
+      <div class="vchips" id="cvFx" role="group" aria-label="Effect"></div>
+      <div class="slider" id="cvIntRow"><label for="cvInt">Strength</label><input type="range" id="cvInt" min="0" max="1" step="0.05"><span id="cvIntV"></span></div>
+      <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm ghost" id="cvPrev">▶ Preview</button><button class="btn sm" id="cvSave">Save</button><button class="btn sm" id="cvSaveUse">Save &amp; use</button><button class="btn sm ghost" id="cvCancel">Cancel</button></div>
+      <div class="muted small" id="cvMsg" role="status" aria-live="polite"></div>
+    </div>
+    <div id="clipEd" class="cved hidden" role="group" aria-labelledby="clipTitle">
+      <div class="vsub" id="clipTitle">Voice from a video or audio clip</div>
+      <p class="muted small">MP4, M4A, MP3, WAV, WEBM, 3GP and other formats your phone plays. 10–30 seconds of one person talking works best. Everything is processed on this phone.</p>
+      <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm" id="clipPick">Choose a clip…</button><span class="muted small" id="clipFile"></span></div>
+      <div id="clipBody" class="hidden">
+        <canvas id="clipWave" width="640" height="120" style="width:100%;height:96px;border-radius:10px;background:rgba(127,127,127,.12);touch-action:none" aria-label="Waveform. Drag to choose the part to use."></canvas>
+        <div class="muted small" id="clipSel" role="status" aria-live="polite"></div>
+        <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm ghost" id="clipAuto" aria-pressed="true">✓ Auto-pick the speech</button><button class="btn sm ghost" id="clipPlayOrig">▶ Original</button><button class="btn sm ghost" id="clipPlayClean">▶ Cleaned</button></div>
+        <div class="slider"><label for="clipClean">Clean up noise / music</label><input type="range" id="clipClean" min="0" max="1" step="0.1" value="0.6"><span id="clipCleanV">60%</span></div>
+        <label class="fld" for="clipName">Name</label><input id="clipName" class="inp" maxlength="40" placeholder="e.g. My video voice" autocomplete="off">
+        <label class="fld" for="clipBase">Base voice</label><select id="clipBase" class="inp"></select>
+        <label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="clipConsent"> <span>This is my voice, or the speaker said it’s okay to use it.</span></label>
+        <label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="clipGreet"> <span>Also greet me with this clip when we start a conversation.</span></label>
+        <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm" id="clipBuild">Build voice</button><button class="btn sm ghost" id="clipCancel">Close</button></div>
+      </div>
+      <div class="muted small" id="clipMsg" role="status" aria-live="polite"></div>
+      <div id="clipResult" class="hidden"></div>
+    </div>
+    <p class="muted small" id="cvCloneNote">Voices from a clip are a close match, not an exact copy: I measure the speaker’s pitch, voice size, speed and tone and tune one of my voices to it. Only use clips of yourself or of people who agreed.</p>
+  </div>
+  <div class="card" id="nvCard">
+    <div class="ctitle">Neural voices (offline) <span class="right muted small" id="nvState"></span></div>
+    <p class="muted small">Natural-sounding AI voices that run fully on your phone (sherpa-onnx engine, open-licence Piper voices). Download once, about 21 MB each, then they work offline. No account.</p>
+    <div class="vsub">On this phone</div>
+    <div id="nvMine"></div>
+    <div class="vsub">Download <select id="nvLang" class="inp sm" aria-label="Language"></select></div>
+    <div id="nvCat"></div>
+    <div class="row2" style="justify-content:flex-start"><button class="btn sm ghost" id="nvImport">Import a voice model file</button></div>
+    <div class="muted small" id="nvMsg" role="status" aria-live="polite"></div>
+    <p class="muted small">Import a .zip or .tar.bz2 voice package, or a Piper <b>.onnx</b> together with its <b>.onnx.json</b> (pick both). The mouth follows the sound of every voice.</p>
+  </div>
 </section>
 
 <!-- ASSISTANT -->
 <section id="tab-assistant" class="tab">
   <div class="faceWrap faceSmall"><canvas role="img" aria-label="Wonder Assistant's face" id="faceAi" class="face" width="200" height="170"></canvas></div>
+  <div class="card brain" id="brainCard">
+    <div class="ctitle">Free on-device assistant <span class="right muted" id="brainState"></span></div>
+    <p class="muted small" id="brainIntro">Optional. Download an open AI model once and it runs <b>on your phone</b>: free, private, and it works with no internet. Smaller models are faster; bigger ones are smarter. I pick the best one for this phone.</p>
+    <div id="modelList"></div>
+    <label class="sw small"><input type="checkbox" id="optMobileDl"><i></i> Also allow mobile data for the download (off = Wi-Fi only)</label>
+  </div>
   <div class="card" id="talkCard">
     <div class="ctitle">Conversation &amp; memory <span class="right muted" id="talkState"></span></div>
-    <p class="muted small">Talk to me like a person: follow-ups (“what about 10?”, “do that again”), small talk, maths, unit conversions, lists, translations and multi-step requests. I always ask before calling, texting, emailing or opening something on your phone.</p>
-    <label class="sw small"><input type="checkbox" id="optTalkMem" checked><i></i> Remember what you tell me (“remember that my sister is called Anna”)</label>
-    <div class="ctitle" style="margin-top:8px">What I remember <span class="right muted tiny">encrypted on this iPhone (AES-GCM)</span></div>
+    <p class="muted small">Talk to me like a person: follow-ups (“what about tomorrow?”, “do that again”), small talk, maths, unit conversions, lists, translations and multi-step requests (“first … then …”). I always ask before sending, calling, deleting or anything that costs money.</p>
+    <label class="sw small"><input type="checkbox" id="optConvoAuto"><i></i> Keep the conversation going: after I answer “Hey Wonder”, I keep listening (no wake word) until you say bye or go quiet</label>
+    <label class="sw small"><input type="checkbox" id="optTalkMem"><i></i> Remember what you tell me (“remember that my wife is called Anna”)</label>
+    <div class="ctitle" style="margin-top:8px">What I remember <span class="right muted tiny">encrypted on this phone (Tink)</span></div>
     <div id="memList" class="small"></div>
-    <div class="row2"><button class="btn ghost" type="button" id="memClear"><span aria-hidden="true">🧹</span> Forget everything</button></div>
+    <div class="row2"><button class="btn ghost" id="memClear"><span aria-hidden="true">🧹</span> Forget everything</button></div>
   </div>
-
   <div class="card" id="cloudCard">
     <div class="ctitle">Smarter replies with your own cloud AI <span class="right muted" id="cloudStateTx">off</span></div>
-    <p class="muted small">Optional. Paste <b>your own</b> API key and I get much smarter: replies stream in as I talk, I think through hard questions, see through the camera and cite web sources. Your key is encrypted on this iPhone and only goes to the service you pick, which bills you for what you use. No key, or no internet? I use my on-device brain.</p>
-    <label class="sw small"><input type="checkbox" id="cloudOn"><i></i> Use my cloud AI for conversation, reasoning, vision and summaries</label>
-    <label class="fld" for="cloudProvider">Service</label>
-    <select id="cloudProvider" aria-label="Cloud AI provider">
-      <option value="xai">xAI Grok</option>
-      <option value="openai">OpenAI</option>
-      <option value="anthropic">Anthropic Claude</option>
-      <option value="gemini">Google Gemini</option>
-      <option value="openrouter">OpenRouter</option>
-      <option value="compatible">Other (OpenAI-compatible)</option>
-    </select>
-    <label class="fld" for="cloudKey">API key</label>
-    <input id="cloudKey" type="password" autocomplete="off" placeholder="Paste your API key">
-    <p class="muted tiny" id="cloudKeyAt"></p>
+    <p class="muted small">Optional. Paste <b>your own</b> API key and I get much smarter: replies stream as I speak, I can act on the phone (texts, calls and deletions still ask you first), see through the camera and your screen, think through hard questions and cite web sources. Your key is encrypted on this phone and only goes to the service you pick, which bills you for what you use. No key, or no internet? I use my on-device brain.</p>
+    <label class="sw small"><input type="checkbox" id="cloudOn"><i></i> Use my cloud AI for conversation, planning, vision and summaries</label>
+    <label class="small muted" for="cloudProv">Service</label>
+    <select id="cloudProv" aria-label="Cloud AI service"></select>
+    <input id="cloudKey" type="password" autocomplete="off" placeholder="Paste your API key" aria-label="API key">
     <details class="adv" id="cloudAdv"><summary>Advanced: address, model, switches</summary>
-    <label class="fld" for="cloudBase">API base URL</label>
-    <input id="cloudBase" autocomplete="off" placeholder="https://api.x.ai/v1">
-    <label class="fld" for="cloudModel">Model</label>
-    <input id="cloudModel" autocomplete="off" placeholder="grok-4">
-    <label class="sw small"><input type="checkbox" id="cloudThink" checked><i></i> Think step by step on hard questions (show how on request)</label>
+    <input id="cloudBase" autocomplete="off" placeholder="https://api.openai.com/v1" aria-label="Service address">
+    <input id="cloudModel" autocomplete="off" placeholder="model" aria-label="Model">
+    <input id="cloudVModel" autocomplete="off" placeholder="Vision model (optional, if the main one can't see images)" aria-label="Vision model">
+    <label class="sw small"><input type="checkbox" id="cloudStream"><i></i> Speak replies as they arrive (streaming)</label>
+    <label class="sw small"><input type="checkbox" id="cloudTools"><i></i> Let the AI use phone actions (risky ones always ask first)</label>
     <label class="sw small"><input type="checkbox" id="cloudGround"><i></i> Check the web and cite sources for factual questions</label>
     </details>
-    <div class="row2"><button class="btn" type="button" id="cloudSave"><span aria-hidden="true">💾</span> Save</button><button class="btn ghost" type="button" id="cloudTest"><span aria-hidden="true">🔌</span> Test</button><button class="btn ghost" type="button" id="cloudClear"><span aria-hidden="true">🗑</span> Remove key</button></div>
+    <div class="row2"><button class="btn" id="cloudSave"><span aria-hidden="true">💾</span> Save</button><button class="btn ghost" id="cloudTest"><span aria-hidden="true">🔌</span> Test</button><button class="btn ghost" id="cloudClear"><span aria-hidden="true">🗑</span> Remove key</button></div>
     <p class="muted small" id="cloudMsg" aria-live="polite"></p>
+    <p class="muted tiny" id="cloudKeyAt"></p>
   </div>
-
-  <div class="card" id="camCard">
-    <div class="ctitle">What am I looking at</div>
-    <p class="muted small">I’ll use the camera and, if you’ve saved a cloud key with a vision model, describe the scene. Your photo is sent only to that service and isn’t stored here after the reply.</p>
-    <div class="camwrap" id="camWrap"><div class="camoff" id="camOff">Camera is off until you start it.</div><video id="camVideo" playsinline autoplay muted class="hidden"></video><img id="camShot" alt="Captured frame" class="hidden"></div>
-    <canvas id="camCanvas" class="hidden" width="1280" height="960"></canvas>
-    <div class="row2"><button class="btn" type="button" id="camStart">📷 Open camera</button><button class="btn ghost hidden" type="button" id="camSnap">Capture &amp; ask</button><button class="btn ghost hidden" type="button" id="camStop">Close</button></div>
-    <p class="muted small" id="camMsg" aria-live="polite"></p>
+  <div class="card" id="crCard">
+    <div class="ctitle">Make apps &amp; websites <span class="right muted" id="crCount"></span></div>
+    <p class="muted small">Describe a website or a simple app and Wonder Assistant builds it right on your phone. You can also just say it from anywhere (bubble, notification or hands-free): “make a website for my bakery”, “make a tip calculator app”. Then say changes like “make the header blue” or “add a contact page”.</p>
+    <textarea id="crIn" aria-label="Describe the website or app to make" rows="2" placeholder="e.g. a website for Sweet Rolls bakery with a gallery, or a to-do list app"></textarea>
+    <div class="row2"><button class="btn" id="crSite">🌐 Make website</button><button class="btn" id="crApp">📱 Make app</button></div>
+    <p class="muted small" id="crMsg"></p>
+    <p class="muted tiny" id="crLimits"></p>
+    <div class="ctitle" style="margin-top:10px">My creations</div>
+    <div id="crList"></div>
   </div>
-
-  <div class="card" id="notesCard">
-    <div class="ctitle">Notes <span class="right muted" id="notesCount"></span></div>
-    <form id="noteForm" class="typebox"><input id="noteIn" placeholder="Note to self…" autocomplete="off" aria-label="Note to self"><button class="btn" type="submit">Save</button></form>
-    <div id="notesList"></div>
+  <div class="card" id="mlCard">
+    <div class="ctitle">Email cleanup <span class="right muted" id="mlState"></span></div>
+    <p class="muted small">Wonder Assistant sorts your inbox into <b>keep</b> and <b>could go to Trash</b> (promotions, newsletters, social notifications, spam, old automated mail), with a reason for each. It keeps personal mail, replies, receipts, banking, recent security codes, calendar invites and anyone you've written to. <b>Nothing is deleted until you confirm</b>, and "deleted" means moved to your mail's Trash, so you can undo. Say “Hey Pilot, clean my email” from anywhere.</p>
+    <div id="mlSetup">
+      <label class="small">Email provider <select id="mlProv" aria-label="Email provider"><option value="gmail">Gmail</option><option value="outlook">Outlook / Hotmail</option><option value="yahoo">Yahoo</option><option value="icloud">iCloud</option><option value="aol">AOL</option><option value="custom">Other (IMAP)</option></select></label>
+      <input id="mlEmail" aria-label="Email address" type="email" autocomplete="off" placeholder="you@gmail.com">
+      <input id="mlPw" aria-label="App password" type="password" autocomplete="off" placeholder="App password (not your normal password)">
+      <div id="mlCustom" class="hidden"><input id="mlHost" aria-label="IMAP server" placeholder="IMAP server, e.g. imap.example.com"><input id="mlPort" aria-label="IMAP port" type="number" placeholder="993" value="993">
+        <select id="mlSec" aria-label="Mail server security"><option value="ssl">SSL/TLS</option><option value="starttls">STARTTLS</option><option value="plain">None (only a server on your own network)</option></select></div>
+      <p class="muted tiny" id="mlHelp"></p>
+      <div class="row2"><button class="btn" id="mlSave">Save &amp; test</button><button class="btn ghost hidden" id="mlForget">Remove account</button></div>
+    </div>
+    <p class="muted small" id="mlMsg"></p>
+    <div id="mlOn" class="hidden">
+      <div class="row2"><button class="btn" id="mlScan">🧹 Check my email now</button><button class="btn ghost" id="mlReview">Open review list</button></div>
+      <label class="sw small"><input type="checkbox" id="mlDaily"><i></i> Check once a day and send me a notification (never deletes on its own)</label>
+      <label class="sw small"><input type="checkbox" id="mlAuto"><i></i> <b>Auto-delete junk</b> (off by default): move obvious junk straight to Trash during checks, with a Restore button</label>
+      <div id="mlAutoCats" class="small muted" style="margin-left:8px">Which junk: <label><input type="checkbox" value="spam" checked> Spam &amp; senders I said to always delete</label>
+        <label><input type="checkbox" value="promo"> Promotions</label> <label><input type="checkbox" value="social"> Social notifications</label> <label><input type="checkbox" value="newsletter"> Newsletters</label>
+        <div class="tiny">Never auto-deleted: contacts, people you've written to, replies, starred mail, "always keep" senders, receipts, banking, security codes, calendar, and anything I'm unsure about (those wait for your OK).</div></div>
+      <div class="ctitle" style="margin-top:10px">Learned senders</div>
+      <div id="mlRules" class="small"></div>
+    </div>
   </div>
-  <div class="card" id="listsCard">
-    <div class="ctitle">Lists</div>
-    <div id="listsView"></div>
-  </div>
-  <div class="card" id="timerCard">
-    <div class="ctitle">Timers &amp; reminders</div>
-    <div id="timerList"></div>
-    <p class="muted small">Timers and reminders fire while Wonder Assistant is open. On iOS 16.4+ after you add this app to the Home Screen, I can also show a notification if you allow them.</p>
-  </div>
-
   <div class="chatwrap">
-    <div id="chat" class="chat" role="log" aria-label="Assistant chat"></div>
+    <div id="chat" class="chat"></div>
     <div class="aidock">
-      <div class="aibar">
-        <label class="sw tiny"><input type="checkbox" id="optWeb" checked><i></i> Web</label>
-        <span class="muted tiny" id="aiInfo"></span>
-        <button type="button" class="btn sm ghost" id="aiNew" style="margin-left:auto;padding:4px 10px">New conversation</button>
-      </div>
-      <form id="aiForm" class="aiform">
-        <button type="button" class="aimic" id="aiMic" aria-label="Speak to the assistant"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <textarea id="aiIn" rows="1" placeholder="Ask anything, or tell me to do something…" enterkeyhint="send" aria-label="Message to the assistant"></textarea>
-        <button class="btn" type="submit" id="aiSend">Send</button>
-        <button type="button" class="btn ghost hidden" id="aiStop">Stop</button>
-      </form>
+    <div class="aibar">
+      <label class="sw tiny"><input type="checkbox" id="optWeb" checked><i></i> Web</label>
+      <span class="muted tiny" id="aiInfo"></span>
+      <button type="button" class="btn sm ghost" id="aiNew" style="margin-left:auto;padding:4px 10px">New conversation</button>
+    </div>
+    <form id="aiForm" class="aiform">
+      <button type="button" class="aimic" id="aiMic" aria-label="Speak to the assistant"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <textarea id="aiIn" aria-label="Message to the assistant" rows="1" placeholder="Ask anything, or tell me to do something…"></textarea>
+      <button class="btn" id="aiSend">Send</button>
+      <button type="button" class="btn ghost hidden" id="aiStop">Stop</button>
+    </form>
     </div>
   </div>
 </section>
 
-<!-- SETTINGS -->
-<section id="tab-settings" class="tab">
-  <div class="card install" id="installCard">
-    <div class="ctitle">Install on iPhone</div>
-    <p class="muted small">Wonder Assistant for iPhone is a web app you add from Safari. Apple doesn’t allow a sideloaded iPhone app the way Android does, and a store app would need an Apple Developer account.</p>
-    <ol>
-      <li>Open this page in <b>Safari</b> (not Chrome or in-app browsers).</li>
-      <li>Tap the <b>Share</b> button (the square with an arrow).</li>
-      <li>Scroll and tap <b>Add to Home Screen</b>, then Add.</li>
-      <li>Open <b>Wonder</b> from your Home Screen for talk back, notifications (iOS 16.4+), and the full-screen app.</li>
-    </ol>
-  </div>
-
+<!-- SETUP -->
+<section id="tab-autopilot" class="tab">
   <div class="card">
-    <div class="ctitle">Voice &amp; look</div>
-    <label class="sw"><input type="checkbox" id="optSpeak2" checked><i></i> Talk back (spoken replies)</label>
-    <label class="sw"><input type="checkbox" id="optConvo2" checked><i></i> Continuous conversation while open</label>
-    <label class="sw"><input type="checkbox" id="optFace" checked><i></i> Show the talking face</label>
-    <div class="crow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0">
-      <span>Face style</span>
-      <select id="faceStyle" class="fldin" style="width:auto;margin:0;max-width:55%" aria-label="Face style">
-        <option value="classic">Classic Bot</option>
-        <option value="visor">Visor</option>
-        <option value="crt">Retro CRT</option>
-      </select>
-    </div>
-    <div class="crow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0">
-      <span>Theme</span>
-      <select id="themeSel" class="fldin" style="width:auto;margin:0;max-width:55%" aria-label="Theme">
-        <option value="auto">Auto (match iPhone)</option>
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-      </select>
-    </div>
-    <div class="row2" style="justify-content:flex-start"><button class="btn sm" type="button" id="notifAsk">Allow notifications</button><span class="muted small" id="notifState"></span></div>
+    <div class="ctitle">Autopilot <span class="right"><label class="sw"><input type="checkbox" id="apOn"><i></i></label></span></div>
+    <div class="aps" id="apStatus">…</div>
+    <div class="hchips wrap" id="apSnap" style="margin-top:8px"></div>
+    <div id="apSpark" style="margin-top:6px"></div>
+    <div class="row2 left" id="apPauseRow"><button class="btn sm ghost" data-pause="15">Pause 15 min</button><button class="btn sm ghost" data-pause="60">Pause 1 h</button><button class="btn sm hidden" id="apResume">Resume</button><button class="btn sm ghost" id="apTick">Run checks now</button></div>
+    <p class="muted small">Autopilot runs by itself, with no typing or talking needed. It starts when the phone boots, keeps a low-priority notification, and restarts itself if Android stops it. Say “pause autopilot for 30 minutes”, “autopilot off” or “what did autopilot do”.</p>
   </div>
-
-  <div class="card limits" id="limitsCard">
-    <div class="ctitle">What iPhone doesn’t allow</div>
-    <p class="muted small">This is a Home Screen web app, so some things the Android app can do aren’t possible here. I’m honest about that.</p>
-    <ul>
-      <li><b>No control of other apps or system settings.</b> I can’t flip Wi-Fi, airplane mode, brightness, Do Not Disturb, or tap inside another app. I can hand off a call, text, email, map, or a Siri Shortcut you already made.</li>
-      <li><b>No always-on wake word.</b> iOS doesn’t let a web app listen for “Hey Wonder” in the background. Tap the mic, or keep a conversation going while this app is open.</li>
-      <li><b>I can’t read your notifications</b> or what’s on another app’s screen. Apple doesn’t give web apps that access.</li>
-      <li>Reminders and timers fire reliably while Wonder Assistant is open. Notifications after you leave need iOS 16.4+ and this app on the Home Screen, and even then iOS may pause them when the page is suspended.</li>
-      <li>I never buy, book, or pay for anything myself.</li>
-    </ul>
-  </div>
-
   <div class="card">
-    <div class="ctitle">About</div>
-    <p class="muted small" id="aboutTxt">Wonder Assistant for iPhone 1.1 — the Safari Home Screen companion to the Android app. Your chats, memory and API keys stay on this device, encrypted.</p>
-    <div class="row2" style="justify-content:flex-start"><button class="btn ghost" type="button" id="wipeAll">Delete all local data</button></div>
+    <div class="ctitle">Rules</div>
+    <div id="apRules"></div>
+    <details class="apset"><summary>Rule settings</summary>
+      <div class="pgrid">
+        <label>Low battery at <input class="inp" type="number" id="ap_low_level" min="5" max="50">%</label>
+        <label>Critical at <input class="inp" type="number" id="ap_crit_level" min="2" max="30">%</label>
+        <label>Night starts <input class="inp" type="time" id="ap_night_start"></label>
+        <label>Night ends <input class="inp" type="time" id="ap_night_end"></label>
+        <label>Night media max <input class="inp" type="number" id="ap_night_media" min="0" max="100">%</label>
+        <label>Headphones volume <input class="inp" type="number" id="ap_hp_volume" min="0" max="100">%</label>
+        <label>Speaker volume max <input class="inp" type="number" id="ap_spk_volume" min="0" max="100">%</label>
+        <label>Overheat at <input class="inp" type="number" id="ap_heat_c" min="35" max="60">°C</label>
+        <label>Low storage under <input class="inp" type="number" id="ap_storage_pct" min="2" max="30">%</label>
+      </div>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="ap_announce"><i></i> Speak Autopilot announcements (not during night hours or on silent)</label>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="ap_hp_pause"><i></i> Pause music when headphones are unplugged</label>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="ap_hp_play"><i></i> Start music when headphones connect (off by default)</label>
+      <label style="display:block;margin-top:6px">Music to start <input class="inp" type="text" id="ap_hp_playlist" placeholder="my liked songs" style="width:60%"></label>
+    </details>
   </div>
+  <div class="card">
+    <div class="ctitle">Watched apps <span class="right"><button class="btn sm" id="apAddApp">+ Add app</button></span></div>
+    <div class="hchips wrap" id="apWatched"></div>
+    <p class="muted small">If a watched app crashes or gets closed to the home screen, Autopilot reopens it (at most 3 times in 10 minutes). With Voice navigation on it reopens automatically; otherwise Android requires a tap on a notification.</p>
+  </div>
+  <div class="card">
+    <div class="ctitle">Keep Autopilot running</div>
+    <div id="apHealth"></div>
+    <p class="muted small" id="apOem"></p>
+  </div>
+  <div class="card">
+    <div class="ctitle">Action log <span class="right"><button class="btn sm ghost" id="apClearLog">Clear</button></span></div>
+    <div id="apLog" class="aplog"></div>
+  </div>
+  <div class="card hidden" id="apDebug">
+    <div class="ctitle">Debug (test builds only)</div>
+    <div class="row2 left"><input class="inp" type="time" id="apTime" aria-label="Pretend time (testing)" value="23:30"><button class="btn sm" id="apSetTime">Pretend time</button><button class="btn sm ghost" id="apClearTime">Reset fakes</button></div>
+    <div class="row2 left"><button class="btn sm ghost" data-sim="headset_on">Headphones in</button><button class="btn sm ghost" data-sim="headset_off">Headphones out</button><button class="btn sm ghost" data-sim="lowmem_on">Low memory</button><button class="btn sm ghost" data-sim="storage:5">Storage 5%</button></div>
+  </div>
+</section>
+
+<!-- WHAT I'VE LEARNED (opened from Setup or by voice) -->
+<section id="tab-learn" class="tab">
+  <div class="card">
+    <div class="ctitle">What I've learned <button class="btn sm ghost right" id="lnBack">Back</button></div>
+    <p class="muted small">Wonder Assistant learns from how you use it: who you contact most, your corrections, your own phrases, your daily habits and things you ask it to remember. <b>All of it stays on this phone and is never uploaded.</b></p>
+    <label class="sw"><input type="checkbox" id="optLearn"><i></i> Learn as I use Wonder Assistant</label>
+    <div class="muted small" id="lnSummary"></div>
+  </div>
+  <div class="card ln"><div class="ctitle">🧠 Things you asked me to remember</div>
+    <div id="lnFacts"></div>
+    <form id="lnFactForm" class="lnadd"><input id="lnFactIn" aria-label="A fact to teach me" placeholder="e.g. My wife's name is Ana" autocomplete="off"><button class="btn sm">Add</button></form>
+    <p class="muted small">Say “remember that…” or “forget that…”. The assistant uses these when it answers you.</p></div>
+  <div class="card ln"><div class="ctitle">🗣️ Commands you taught me</div>
+    <div id="lnPhrases"></div>
+    <form id="lnPhraseForm" class="lnadd"><input id="lnPhraseIn" aria-label="When I say this phrase" placeholder="When I say…" autocomplete="off"><input id="lnCmdIn" aria-label="Do these commands" placeholder="…do (A, then B)" autocomplete="off"><button class="btn sm">Add</button></form>
+    <p class="muted small">Teach one by saying “when I say movie time, do not disturb on and then brightness 20”, or “learn a new command”. Say something I don't know and I'll ask what it should do. Names work too: teach “omw to Mom” and “omw to Dad” works. Say “forget that command” or “list my commands”.</p></div>
+  <div class="card ln"><div class="ctitle">✏️ Corrections</div><div id="lnCorr"></div>
+    <p class="muted small">When you say “no, I meant…” or pick from a list, I remember it for next time.</p></div>
+  <div class="card ln"><div class="ctitle">👥 Contacts you use most</div><div id="lnContacts"></div>
+    <p class="muted small">Contacts you call or text often win when a name could match more than one person.</p></div>
+  <div class="card ln"><div class="ctitle">⏰ Habits &amp; routines</div><div id="lnHabits"></div><div id="lnRoutines"></div>
+    <p class="muted small">When you do the same thing around the same time on several days, I offer to make it an Autopilot routine. Nothing is created unless you say yes.</p></div>
+  <div class="card ln"><div class="ctitle">🤖 Autopilot adjustments</div><div id="lnTuning"></div>
+    <p class="muted small">If you keep undoing something Autopilot does, like turning the brightness back up after it dims, it does less of it next time and writes that in its log.</p></div>
+  <div class="card"><div class="row2"><button class="btn" id="lnExport">Export (JSON)</button><button class="btn ghost" id="lnReset">Reset everything</button></div><div class="muted small" id="lnMsg" style="margin-top:8px"></div></div>
+</section>
+
+<section id="tab-setup" class="tab">
+  <div class="card" id="setupCheck">
+    <div class="ctitle">Get started <span class="right small" id="setupProg"></span></div>
+    <div class="hbar" aria-hidden="true"><i id="setupBar"></i></div>
+    <p class="muted small sc-intro">These make voice control work everywhere. Tap <b>Fix</b> to open the right setting.</p>
+    <div id="setupList" role="list"></div>
+  </div>
+  <div class="card" id="selfCard">
+    <div class="ctitle">About me <span class="right muted small" id="selfUpd"></span></div>
+    <div class="selfHead">
+      <div class="faceWrap faceSmall"><canvas role="img" aria-label="Wonder Assistant's face" id="faceSelf" class="face" width="200" height="170"></canvas></div>
+      <div class="selfId"><b id="selfName">Wonder Assistant</b><small id="selfSub"></small><p class="small" id="selfHonest"></p></div>
+    </div>
+    <div class="vsub">How I'm doing</div><div id="selfHealth" role="list"></div>
+    <div class="vsub">Right now</div><div id="selfNow" class="small selfLines"></div>
+    <div class="vsub">What I've learned</div><div id="selfLearned" class="small"></div>
+    <div class="vsub">Accuracy, last 7 days</div><div id="selfAcc"></div>
+    <div class="vsub">Mistakes I noticed and fixed</div><div id="selfMistakes"></div>
+    <div class="vsub">My self-check log</div><div id="selfLog" class="small selfLines"></div>
+    <div class="row2 left" style="margin-top:10px"><label for="selfStyle" class="small">How I talk about myself</label><select id="selfStyle" class="inp sm"><option value="plain">Plain</option><option value="friendly">Friendly</option><option value="robot">Robot</option></select></div>
+    <label class="sw"><input type="checkbox" id="selfNotify" checked><i></i> Tell me when something of mine breaks</label>
+    <div class="row2" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn sm" id="selfCheckNow">Check myself now</button><button class="btn sm ghost" id="selfSpeak">▶ Status report</button></div>
+    <p class="muted small">I'm software, not a living being. All of this is worked out on your phone and nothing is sent anywhere. Ask me “how are you”, “what went wrong” or “what's missing”.</p>
+  </div>
+  <div class="card"><div class="ctitle">What I've learned</div><p class="muted small" id="lnSetupSum">Phrases, corrections, habits and memory, stored only on this phone.</p><button class="btn sm" id="lnOpen">View, edit or reset</button></div>
+  <div class="card">
+    <div class="ctitle">Permissions</div>
+    <p class="muted">Wonder Assistant only asks for what a feature needs. Everything stays on your phone.</p>
+    <div id="permList"></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="permFull">Give full access</button><button class="btn sm ghost" id="permAll">All permissions &amp; limits</button></div>
+    <p class="muted small" id="permFullSum">Or say “give yourself full access”: I walk you through each one, then list what Android doesn't allow any app.</p>
+  </div>
+  <div class="card optin" id="navCard">
+    <div class="ctitle">Voice navigation <span class="right" id="navBadge">--</span></div>
+    <p>Lets voice commands press <b>Home, Back, Recents</b>, open the notification shade or Quick Settings, <b>scroll</b>, <b>lock the screen</b>, <b>take screenshots</b>, and open Wonder Assistant by itself when you talk to it in the background.</p>
+    <p class="muted small">Uses Android's Accessibility service. Wonder Assistant only acts when you give a command. It reads the screen only while doing something you asked in an app, asks before anything that sends, buys, posts or deletes, and never stores or sends what's on your screen.</p>
+    <label class="sw big"><input type="checkbox" id="optA11y"><i></i> <span id="a11yLbl">Off – tap to turn on</span></label>
+    <label class="sw"><input type="checkbox" id="optNavKeep" checked><i></i> Keep it on: if it gets switched off (updates, reboots, other apps), turn it back on automatically or alert me right away</label>
+    <div class="navstep hidden" id="navRestricted">
+      <b>Android blocked it as a “restricted setting”.</b> This happens to apps installed outside the Play Store. One-time fix:
+      <ol><li>Tap <b>1 · Try to turn on</b>, then tap <b>Wonder Assistant voice navigation</b>. Android says <b>“Restricted setting”</b>: tap <b>OK</b>. (This unlocks the next step.)</li><li>Tap <b>2 · App info</b> › <b>⋮</b> (top-right menu) › <b>Allow restricted settings</b>, then confirm with your PIN or fingerprint.</li><li>Tap <b>1 · Try to turn on</b> again and switch on <b>Wonder Assistant voice navigation</b> › <b>Allow</b>. Done: Wonder Assistant says it's working again.</li></ol>
+      <span class="muted small">Future updates from Wonder Assistant's own updater (1.4 and later) don't trigger this again.</span>
+      <div class="row2" style="justify-content:flex-start"><button class="btn sm ghost" id="navList">1 · Try to turn on</button><button class="btn sm" id="navAppInfo">2 · App info</button></div>
+    </div>
+    <details class="navadb" id="navAdbBox"><summary>Always-on mode (one-time computer step) <span id="navWss" class="muted small"></span></summary>
+      <p class="small">With one command from a computer, Wonder Assistant can switch Voice navigation back on by itself whenever it finds it off (after updates, reboots or if another app turns it off). No root needed, and it survives updates.</p>
+      <ol class="small"><li>On the phone: Settings › About phone › tap <b>Build number</b> 7 times. Then Settings › System › Developer options › turn on <b>USB debugging</b>.</li>
+      <li>Connect the phone to a computer with Android platform-tools (adb) installed and allow the prompt on the phone.</li>
+      <li>Run:<pre id="navAdbCmd">adb shell pm grant com.kollar.phonepilot android.permission.WRITE_SECURE_SETTINGS</pre>
+      Optional, also clears Android's restricted-setting block: <pre id="navAdbCmd2">adb shell appops set com.kollar.phonepilot ACCESS_RESTRICTED_SETTINGS allow</pre></li>
+      <li>Come back here: this card shows “Always-on mode: ready”. You can turn USB debugging off again.</li></ol>
+      <div class="row2" style="justify-content:flex-start"><button class="btn sm ghost" id="navCopy">Copy command</button></div>
+      <p class="muted small">Shizuku isn't needed. Turning off “Keep it on” stops the automatic switch-on.</p>
+    </details>
+  </div>
+  <div class="card optin" id="bubCard">
+    <div class="ctitle">Floating bubble <span class="right muted small" id="bubState"></span></div>
+    <p>A small mic bubble that floats over other apps and the home screen. <b>Tap</b> for a mini panel (talk, type, flashlight, Do Not Disturb, Autopilot, volume) without leaving the app you're in. <b>Long-press</b> for hands-free on/off. <b>Drag</b> it anywhere; drop it on the ✕ to hide it.</p>
+    <label class="sw big"><input type="checkbox" id="optBubble"><i></i> <span id="bubLbl">Show the bubble</span></label>
+    <label class="sw"><input type="checkbox" id="optBubbleFull" checked><i></i> Hide it during fullscreen video and games</label>
+    <p class="muted small">Needs “Display over other apps” (or Voice navigation). Say “show bubble” or “hide bubble” any time. The Quick Settings tile and the notification's Talk button open the same mini panel.</p>
+    <div class="row2" style="justify-content:flex-start"><button class="btn sm ghost" id="bubTry">Try the mini panel</button></div>
+  </div>
+  <div class="card optin">
+    <div class="ctitle">Notification reader (optional)</div>
+    <p>Lets you say “read my notifications”. Wonder Assistant reads them aloud only when you ask and never stores them.</p>
+    <label class="sw big"><input type="checkbox" id="optNotif"><i></i> <span id="notifLbl">Off</span></label>
+  </div>
+  <div class="card">
+    <div class="ctitle">Texts</div>
+    <label class="sw"><input type="checkbox" id="optDirectSms"><i></i> Send texts directly after you say “yes” (needs SMS permission). Off = open your Messages app with the text filled in.</label>
+  </div>
+  <div class="card">
+    <div class="ctitle">My notes <span class="right muted" id="noteCount"></span></div>
+    <div id="notesList"></div>
+  </div>
+  <div class="card" id="healthCard">
+    <div class="ctitle">Health check <span class="right small" id="healthSum"></span></div>
+    <p class="muted small">Tests the microphone, wake word, Bluetooth route, Voice navigation, overlay, notifications, battery, alarms and the update channel.</p>
+    <button class="btn sm" id="healthRun">Run health check</button>
+    <div id="healthList" role="list" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="appearCard">
+    <div class="ctitle">Appearance</div>
+    <div class="crow"><span>Theme</span><select id="optTheme" aria-label="Theme"><option value="auto">Match phone</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
+    <p class="muted small">Text follows your phone's font size.</p>
+  </div>
+  <div class="card" id="bgCard">
+    <div class="ctitle">Background <span class="right small" id="bgNow"></span></div>
+    <p class="muted small">Shown behind the robot face and tinted into the bubble. Say “change background” or “use the space background”.</p>
+    <div class="bggrid" id="bgGrid" role="group" aria-label="Backgrounds"></div>
+    <div id="bgPhotoOpts" class="hidden">
+      <div class="crow"><label for="bgBlur">Blur</label><input type="range" id="bgBlur" min="0" max="30" step="1" aria-label="Photo blur"><span class="small" id="bgBlurV"></span></div>
+      <div class="crow"><label for="bgDim">Dim</label><input type="range" id="bgDim" min="0" max="80" step="5" aria-label="Photo dim"><span class="small" id="bgDimV"></span></div>
+      <div class="row2" style="justify-content:flex-start"><button class="btn sm" id="bgNewPhoto">Choose another photo</button><button class="btn sm ghost" id="bgRemovePhoto">Remove photo</button></div>
+    </div>
+    <div class="crow"><span>Accent colour</span><select id="bgAccent" aria-label="Accent colour"><option value="match">Match background</option><option value="default">Default blue</option><option value="violet">Violet</option><option value="pink">Pink</option><option value="green">Green</option><option value="orange">Orange</option><option value="gold">Gold</option></select></div>
+    <label class="sw"><input type="checkbox" id="bgMotion"><i></i> Animate background</label>
+    <p class="muted small">Animated backgrounds run at a low frame rate on the Voice and Assistant screens only, and stay still with battery saver or Remove animations on. Text keeps at least 4.5:1 contrast.</p>
+    <p class="small hidden" id="bgNote" role="status"></p>
+  </div>
+  <div class="card" id="diagCard">
+    <div class="ctitle">Diagnostics</div>
+    <div class="muted small" id="diagSum">No crashes recorded.</div>
+    <div class="row2" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" id="diagCopy">Copy report</button><button class="btn sm ghost" id="diagView">View log</button><button class="btn sm ghost" id="diagClear">Clear</button></div>
+    <pre id="diagLog" class="diaglog hidden"></pre>
+    <p class="muted small">If Wonder Assistant crashes it writes what happened here and restarts what you had running. The report stays on your phone unless you paste it somewhere.</p>
+  </div>
+  <div class="card">
+    <div class="ctitle">Updates <span class="right muted" id="updVer"></span></div>
+    <div class="muted small" id="updState"></div>
+    <div class="small" id="updNotes" style="margin:6px 0;color:#c9d4ee"></div>
+    <label class="sw"><input type="checkbox" id="optAutoUpd" checked><i></i> Update automatically (checks on launch, at boot and about every 6 hours)</label>
+    <div class="row2" style="justify-content:flex-start"><button class="btn sm" id="updCheck">Check for updates</button><button class="btn sm ghost hidden" id="updAllow">Allow installs</button></div>
+    <p class="muted small">Updates come from Wonder Assistant's own update page. Each one is checked (sha256 and Wonder Assistant's signing certificate) before it's installed.</p>
+  </div>
+  <div class="card muted small center">Wonder Assistant <span id="verFoot">1.4</span> · made for kollar gamez</div>
 </section>
 </main>
 
 <nav class="tabs" aria-label="Sections">
-  <button data-tab="voice" class="active" type="button"><span aria-hidden="true">🎙️</span>Voice</button>
-  <button data-tab="assistant" type="button"><span aria-hidden="true">✨</span>Assistant</button>
-  <button data-tab="settings" type="button"><span aria-hidden="true">⚙️</span>Settings</button>
+  <button data-tab="monitor" class="active"><span aria-hidden="true">📊</span>Monitor</button>
+  <button data-tab="controls"><span aria-hidden="true">🎛️</span>Controls</button>
+  <button data-tab="voice"><span aria-hidden="true">🎙️</span>Voice</button>
+  <button data-tab="assistant"><span aria-hidden="true">✨</span>Assistant</button>
+  <button data-tab="autopilot"><span aria-hidden="true">🤖</span>Autopilot</button>
+  <button data-tab="setup"><span aria-hidden="true">🛡️</span>Setup</button>
 </nav>
 
-<div class="toast hidden" id="toast" role="status"></div>
-<div class="modal hidden" id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mtitle" id="mTitle"></div><div id="mBody"></div><div class="row2"><button class="btn" type="button" id="mOk">OK</button></div></div></div>
+<div class="modal hidden" id="modal"><div class="mbox"><div class="mtitle" id="mTitle"></div><div id="mBody"></div><div class="row2"><button class="btn ok" id="mOk">Continue</button><button class="btn ghost" id="mCancel">Not now</button></div></div></div>
+<div class="toast hidden" id="toast"></div>
 
-<script src="js/mouth.js"></script>
-<script src="js/face.js"></script>
-<script src="js/brain.js"></script>
-<script src="js/store.js"></script>
-<script src="js/voice.js"></script>
-<script src="js/talk.js"></script>
-<script src="js/cloud.js"></script>
-<script src="js/web.js"></script>
-<script src="js/mind.js"></script>
-<script src="js/skills.js"></script>
-<script src="js/camera.js"></script>
-<script src="js/app.js"></script>
+<script src="ios15.js"></script>
+<script src="safari-boot.js"></script>
 </body>
 </html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wonder Assistant settings</title>
+<style>
+  :root { --bg:#14151f; --card:#1d1f2e; --line:#2b2e44; --fg:#eef0ff; --dim:#9aa0c3; --acc:#7b6cff; --ok:#3ecf8e; --warn:#ffb454; }
+  * { box-sizing:border-box; } html,body { margin:0; height:100%; background:transparent; font:15px/1.35 system-ui,Roboto,sans-serif; color:var(--fg); }
+  #sheet { position:absolute; inset:0; background:var(--bg); border-radius:20px 20px 0 0; box-shadow:0 -6px 30px #0009; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line); }
+  header { display:flex; align-items:center; gap:10px; padding:12px 14px 8px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; flex:1; } header small { color:var(--dim); font-size:12px; display:block; font-weight:400; }
+  #close { background:#2b2e44; color:var(--fg); border:0; border-radius:50%; width:34px; height:34px; font-size:17px; }
+  #find { margin:8px 14px 4px; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); font-size:14px; }
+  #body { overflow-y:auto; flex:1; padding:4px 12px 90px; -webkit-overflow-scrolling:touch; }
+  h2 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:16px 4px 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:1px solid var(--line); min-height:48px; }
+  .row:first-child { border-top:0; } .row .l { flex:1; } .row .l small { display:block; color:var(--dim); font-size:12px; }
+  .sw { position:relative; width:46px; height:26px; flex:none; } .sw input { opacity:0; width:100%; height:100%; margin:0; position:absolute; z-index:1; }
+  .sw span { position:absolute; inset:0; background:#3a3d58; border-radius:13px; transition:.15s; } .sw span:after { content:''; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.15s; }
+  .sw input:checked + span { background:var(--acc); } .sw input:checked + span:after { left:23px; }
+  select, input[type=text] { background:#26283b; color:var(--fg); border:1px solid var(--line); border-radius:9px; padding:7px 8px; font-size:14px; max-width:58%; }
+  input[type=range] { width:42%; } .num { min-width:34px; text-align:right; color:var(--dim); font-size:13px; }
+  button.b { background:var(--acc); color:#fff; border:0; border-radius:10px; padding:8px 12px; font-size:14px; } button.s { background:#2b2e44; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px; border-top:1px solid var(--line); }
+  #toast { position:fixed; left:12px; right:12px; bottom:14px; background:#2d2f48; border:1px solid var(--acc); border-radius:12px; padding:10px 12px; font-size:14px; opacity:0; transition:.2s; pointer-events:none; }
+  #toast.on { opacity:1; } .need { color:var(--warn); } .okc { color:var(--ok); } .hidden { display:none !important; }
+  #clipBar { height:8px; background:#2b2e44; border-radius:4px; overflow:hidden; margin-top:6px; } #clipBar i { display:block; height:100%; width:0; background:var(--acc); transition:.3s; }
+  .note { color:var(--dim); font-size:12.5px; padding:8px 12px 12px; }
+  footer { padding:10px 14px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:space-between; align-items:center; background:var(--bg); }
+  footer a { color:var(--dim); font-size:13px; }
+</style></head>
+<body>
+<div id="sheet">
+  <header><div style="font-size:22px">⚙️</div><h1>Wonder Assistant settings<small id="sub">Changes apply right away. Your app stays in front.</small></h1><button id="close" aria-label="Close settings">✕</button></header>
+  <input id="find" type="text" placeholder="Find a setting…" aria-label="Find a setting">
+  <div id="body"></div>
+  <footer><span id="ver" style="color:var(--dim);font-size:12px"></span><a href="#" id="openApp">Open the full app</a></footer>
+</div>
+<div id="toast"></div>
+<script src="ios15.js"></script>
+<script src="vaultls.js"></script><script src="opts.js"></script>
+<script src="settings.js"></script>
+<script>
+(function () {
+  'use strict';
+  var N = window.SetNative || { all: function () { return '{}'; }, set: function () { return '{"ok":false,"say":"Not available"}'; }, close: function () {}, llmState: function () { return '{}'; }, version: function () { return '?'; } };
+  var S = window.PPSettings, $ = function (id) { return document.getElementById(id); };
+  var nat = { settingSet: function (k, v) { return N.set(k, v); } };
+  var nv = {}, llm = {}, ctx = {}, vals = {}, changes = 0, clipState = null;
+  function load() { try { nv = JSON.parse(N.all()) || {}; } catch (e) { nv = {}; } try { llm = JSON.parse(N.llmState()) || {}; } catch (e) { llm = {}; } ctx = S.ctxOf(nv, llm); vals = S.values(nv, localStorage); }
+  function toast(t, cls) { var e = $('toast'); e.textContent = t; e.className = 'on ' + (cls || ''); clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 2600); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function change(k, v) {
+    var r = S.apply(nat, localStorage, k, v, ctx); changes++;
+    if (r.ok) toast(r.say, 'okc'); else { toast(r.say, 'need'); if (r.need) needPrompt(r.need); }
+    load(); render(); return r;
+  }
+  function needPrompt(what) { var b = $('perm_' + what); if (b) { b.scrollIntoView({ block: 'center' }); b.style.outline = '2px solid #ffb454'; } }
+  function control(d) {
+    var v = vals[d.k], id = 'set_' + d.k;
+    if (d.t === 'bool') return '<label class="sw"><input type="checkbox" id="' + id + '" data-k="' + d.k + '"' + (v ? ' checked' : '') + ' aria-label="' + esc(d.l) + '"><span></span></label>';
+    if (d.t === 'choice' || (d.t === 'num' && d.ch)) { var ch = S.dynChoices(d, ctx); return '<select id="' + id + '" data-k="' + d.k + '" aria-label="' + esc(d.l) + '">' + ch.map(function (c) { return '<option value="' + esc(c[0]) + '"' + (String(c[0]) === String(v) ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select>'; }
+    if (d.t === 'num') return '<input type="range" id="' + id + '" data-k="' + d.k + '" min="' + d.min + '" max="' + d.max + '" step="' + (d.step || 1) + '" value="' + (v === undefined ? d.min : v) + '" aria-label="' + esc(d.l) + '"><span class="num" id="' + id + '_n">' + (v === undefined ? '' : Math.round(v * 100) / 100) + '</span>';
+    if (d.t === 'text') return '<input type="text" id="' + id + '" data-k="' + d.k + '" value="' + esc(v || '') + '" aria-label="' + esc(d.l) + '"><button class="b s" data-save="' + d.k + '">Save</button>';
+    return '';
+  }
+  var HELP = { answer_bg: 'Answers right where you are; Wonder Assistant stays closed', bg_listen: 'Hear the wake phrase from any app', voice_match: nv.voice_enrolled ? '' : 'Teach me your voice in the full app first', clip_greeting: 'Only for a voice made from a video', ai_model: 'Downloads happen in the full app (large files)' };
+  function render() {
+    var q = ($('find').value || '').toLowerCase().trim(), groups = {}, order = [];
+    S.DEFS.forEach(function (d) { if (q && (d.l + ' ' + d.g + ' ' + d.r).toLowerCase().indexOf(q) < 0) return; if (!groups[d.g]) { groups[d.g] = []; order.push(d.g); } groups[d.g].push(d); });
+    var h = '';
+    order.forEach(function (g) {
+      h += '<h2>' + esc(g) + '</h2><div class="card">';
+      groups[g].forEach(function (d) { var hp = HELP[d.k] || d.h || ''; h += '<div class="row" data-row="' + d.k + '"><div class="l">' + esc(d.l) + (hp ? '<small>' + esc(hp) + '</small>' : '') + '</div>' + control(d) + '</div>'; });
+      if (g === 'Voice') h += '<div class="chips"><button class="b s" id="prevVoice">▶ Hear my voice</button></div>';
+      if (g === 'Autopilot & system') h += '<div class="chips"><button class="b s" id="pause60">Pause autopilot 1 hour</button><button class="b s" id="pause0">Resume autopilot</button></div>';
+      h += '</div>';
+    });
+    if (!q || /video|clip|mp4|voice/.test(q)) h += clipCard();
+    if (!q || /perm|allow|mic|overlay|access/.test(q)) h += permCard();
+    $('body').innerHTML = h; wire();
+  }
+  function clipCard() {
+    var c = clipState || {}, res = c.result;
+    return '<h2>Voice from a video or audio clip</h2><div class="card" id="clipCard">' +
+      '<div class="row"><div class="l">It\'s my voice, or I have the speaker\'s permission</div><label class="sw"><input type="checkbox" id="clipConsent"' + (c.consent ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="row"><div class="l">Greet with the clip when we start talking</div><label class="sw"><input type="checkbox" id="clipGreet"' + (c.greet ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="row"><div class="l">Name<small>Optional</small></div><input type="text" id="clipName" value="' + esc(c.name || '') + '" placeholder="From the file name"></div>' +
+      '<div class="chips"><button class="b" id="clipPick">🎬 Choose a video or audio clip…</button>' + (c.loaded && !c.busy ? '<button class="b" id="clipBuild">Make the voice</button>' : '') + '</div>' +
+      '<div class="note" id="clipMsg">' + esc(c.msg || 'MP4, M4A, MP3, WAV, WEBM or 3GP. Android shows its own file picker; nothing else opens. I find the speech, clean it up and tune a voice to match it. It\'s a close match, not an exact copy.') +
+      (c.busy ? '<div id="clipBar"><i style="width:' + (c.pct || 5) + '%"></i></div>' : '') + '</div>' +
+      (res && res.ok ? meter(res) + (res.reached === false ? '<div class="note" id="clipAdvice" style="color:#fbbf24">⚠ ' + esc(res.advice || '') + '</div><div class="chips"><button class="b" id="clipRetry">Try again (longer search)</button><button class="b" id="clipBetter">Auto-pick a better part</button><button class="b s" id="clipUseAnyway">Use it anyway</button></div>' : '') : '') +
+      (res && res.ok ? '<div class="chips"><button class="b s" data-cp="clip">▶ Clip</button><button class="b s" data-cp="before">▶ Before</button><button class="b s" data-cp="after">▶ After</button></div>' : '') + '</div>';
+  }
+  /** 2.3: the match score, with the 50% line. */
+  function meter(r) {
+    var a = Math.max(0, Math.min(100, +r.after || 0)), b = Math.max(0, Math.min(100, +r.before || 0)), ok = r.reached !== false;
+    return '<div id="clipMeter" data-after="' + a + '" style="margin:10px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.3em">Match ' + a + '%</b><small>' + (ok ? '✓ 50% or more' : (r.unreliable ? '⚠ not counted: unclear clip' : '⚠ under 50%')) + ' · was ' + b + '%</small></div>' +
+      '<div style="position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:' + a + '%;background:' + (ok ? '#22c55e' : '#f59e0b') + '"></i><i style="position:absolute;left:' + b + '%;top:0;bottom:0;width:2px;background:rgba(0,0,0,.5)"></i><i style="position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#ddd"></i></div>' +
+      '<small style="opacity:.75">Tuned sentence ' + r.tuned + '% · new sentence ' + r.heldOut + '% (I show the lower) · base: ' + esc(r.baseLabel || r.base || 'phone voice') + '</small></div>';
+  }
+  function again(extra) {
+    var c = cs(), r = c.result; if (!r || !r.voice) return; c.busy = true; c.pct = 3; c.msg = extra.better ? 'Looking for a cleaner part…' : 'Searching longer…'; render();
+    var q = { name: (r.voice.name || '').replace(/ \(\d+\)$/, ''), clean: 0.6, base: 'auto', greeting: !!c.greet, consent: true, replace: r.voice.id }; for (var k in extra) q[k] = extra[k];
+    N.clipBuild(JSON.stringify(q));
+  }
+  function permCard() {
+    var p = [['mic', 'Microphone', nv.mic], ['overlay', 'Display over other apps', nv.overlay], ['a11y', 'Accessibility (bubble fallback, screen actions)', nv.a11y], ['notifications', 'Notifications', true], ['tts', 'Download phone voices', true]];
+    return '<h2>Android-only steps</h2><div class="card">' + p.map(function (x) { return '<div class="row"><div class="l">' + esc(x[1]) + '<small>' + (x[0] === 'tts' || x[0] === 'notifications' ? 'Android\'s own screen' : x[2] ? 'Allowed' : 'Not allowed yet: Android asks on its own screen') + '</small></div><button class="b s" id="perm_' + x[0] + '" data-perm="' + x[0] + '">' + (x[2] && x[0] !== 'tts' && x[0] !== 'notifications' ? 'Review' : 'Allow') + '</button></div>'; }).join('') +
+      '<div class="note">Android only lets a permission prompt, the accessibility switch, “Display over other apps” and its file picker appear as its own system screens. Everything else here changes without leaving your app.</div></div>';
+  }
+  function wire() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (el) {
+      var k = el.getAttribute('data-k'), d = S.BY[k];
+      if (el.type === 'checkbox') el.onchange = function () { change(k, el.checked); };
+      else if (el.tagName === 'SELECT') el.onchange = function () { change(k, d.t === 'num' ? +el.value : el.value); };
+      else if (el.type === 'range') { el.oninput = function () { $('set_' + k + '_n').textContent = el.value; }; el.onchange = function () { change(k, +el.value); }; }
+      else if (el.type === 'text') { el.onfocus = function () { N.focusable && N.focusable(true); }; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-save'); change(k, $('set_' + k).value); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-perm]'), function (b) { b.onclick = function () { N.grant && N.grant(b.getAttribute('data-perm')); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cp]'), function (b) { b.onclick = function () { var r = clipState && clipState.result; if (r && r.voice) N.clipPlay(r.voice.id, b.getAttribute('data-cp')); }; });
+    var pv = $('prevVoice'); if (pv) pv.onclick = function () { N.preview && N.preview('Hi! This is how I sound right now.'); };
+    var p6 = $('pause60'); if (p6) p6.onclick = function () { N.pauseAutopilot(60); toast('Autopilot paused for an hour.', 'okc'); };
+    var p0 = $('pause0'); if (p0) p0.onclick = function () { N.pauseAutopilot(0); toast('Autopilot resumed.', 'okc'); };
+    var cc = $('clipConsent'); if (cc) cc.onchange = function () { cs().consent = cc.checked; };
+    var cg = $('clipGreet'); if (cg) cg.onchange = function () { cs().greet = cg.checked; };
+    var cn = $('clipName'); if (cn) { cn.onfocus = function () { N.focusable && N.focusable(true); }; cn.oninput = function () { cs().name = cn.value; }; }
+    var pk = $('clipPick'); if (pk) pk.onclick = function () { if (!cs().consent) { toast('First confirm it\'s your voice or you have permission.', 'need'); return; } N.clipPick(); };
+    var bd = $('clipBuild'); if (bd) bd.onclick = build;
+    var rt = $('clipRetry'); if (rt) rt.onclick = function () { again({ retry: true }); };
+    var bt = $('clipBetter'); if (bt) bt.onclick = function () { again({ better: true, retry: true }); };
+    var ua = $('clipUseAnyway'); if (ua) ua.onclick = function () { var r = cs().result; if (r && r.voice) { change('custom_voice', r.voice.id); toast('Using ' + r.voice.name + '.', 'okc'); } };
+  }
+  function cs() { if (!clipState) clipState = {}; return clipState; }
+  function build() {
+    var c = cs(); if (!c.consent) { toast('First confirm it\'s your voice or you have permission.', 'need'); return; }
+    c.busy = true; c.pct = 3; c.msg = 'Starting…'; render();
+    N.clipBuild(JSON.stringify({ name: c.name || (c.loaded && c.loaded.name || 'Clip voice').replace(/\.[a-z0-9]+$/i, ''), clean: 0.6, base: 'auto', greeting: !!c.greet, consent: true }));
+  }
+  window.PPSet = {
+    refresh: function () { load(); render(); },
+    onPerm: function (what, ok) { load(); render(); toast(ok ? 'Allowed.' : 'Not allowed. You can try again here.', ok ? 'okc' : 'need'); },
+    onClip: function (r) {
+      var c = cs();
+      if (r.busy) { c.busy = true; c.msg = r.msg || 'Reading the clip…'; c.pct = 5; render(); return; }
+      c.busy = false;
+      if (r.cancelled) { c.msg = 'No clip picked.'; render(); return; }
+      if (!r.ok) { c.msg = r.error || 'I couldn\'t read that clip.'; render(); return; }
+      c.loaded = r; c.msg = 'Loaded ' + (r.name || 'the clip') + ': ' + Math.round((r.durationMs || r.ms || 0) / 1000) + ' s' + (r.video ? ' (video)' : '') + ', ' + Math.round((r.speechMs || 0) / 1000) + ' s of speech. ' + (r.warn || '') + ' Building the voice…';
+      render(); build();
+    },
+    onBuild: function (r) {
+      var c = cs();
+      if (r.busy) { c.busy = true; c.msg = r.msg; c.pct = r.pct; var bar = document.querySelector('#clipBar i'); if (bar) { bar.style.width = r.pct + '%'; $('clipMsg').firstChild.textContent = r.msg; } else render(); return; }
+      c.busy = false; c.result = r;
+      c.msg = r.ok ? (r.reached === false ? 'Saved “' + (r.voice && r.voice.name) + '”, but ' + (r.unreliable ? 'I couldn\'t measure one clear voice in this clip, so its ' + r.after + '% doesn\'t count' : 'the match is ' + r.after + '%, under 50%') + '. I didn\'t switch to it. ' : 'Made “' + (r.voice && r.voice.name) + '”' + (r.used ? ' and switched to it' : '') + '. Match ' + r.after + '% (was ' + r.before + '%). ') + (r.explain || '') : (r.error || 'That didn\'t work.');
+      load(); render(); if (r.ok) setTimeout(function () { var m = $('clipMeter'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);   // 2.4: the whole meter in view
+      toast(r.ok ? (r.reached === false ? (r.unreliable ? 'Clip too unclear to measure reliably.' : 'Match ' + r.after + '%, under 50%.') : 'New voice ready: ' + r.after + '% match.') : c.msg, r.ok && r.reached !== false ? 'okc' : 'need');
+    },
+    openClip: function (pick) { $('find').value = ''; render(); var e = $('clipCard'); if (e) e.scrollIntoView(); if (pick && cs().consent) N.clipPick(); },
+    state: function () { return { vals: vals, changes: changes, clip: clipState, rows: document.querySelectorAll('[data-row]').length }; },
+    set: change
+  };
+  $('close').onclick = function () { N.close(); };
+  $('find').onfocus = function () { N.focusable && N.focusable(true); };
+  $('find').oninput = render;
+  $('openApp').onclick = function (e) { e.preventDefault(); N.openApp && N.openApp('settings'); };
+  $('ver').textContent = 'Wonder Assistant ' + (N.version ? N.version() : '');
+  load(); render();
+})();
+</script>
+</body></html>

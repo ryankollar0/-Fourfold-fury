@@ -1,0 +1,8 @@
+{
+  "name": "Wonder Assistant",
+  "platform": "ios-safari",
+  "version": "1.2",
+  "versionCode": 3,
+  "androidParity": "2.13",
+  "notes": "Safari / Home Screen 1.2, parity with native iOS 1.2 where Safari allows."
+}

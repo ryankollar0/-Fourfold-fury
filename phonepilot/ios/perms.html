@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permissions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding-bottom:90px}
+header{padding:16px 16px 6px}h1{font-size:21px;margin:0 0 4px}.sub{color:#94a3b8;font-size:13.5px}
+.meter{height:8px;border-radius:6px;background:#1e293b;margin:10px 16px 4px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#4fd1ff)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin:18px 16px 6px}
+.it{display:flex;gap:10px;align-items:center;margin:0 12px 6px;padding:10px 12px;border-radius:12px;background:#1e293b}
+.it.cur{outline:2px solid #4fd1ff}.it .t{flex:1;min-width:0}.nm{font-weight:600}.wh{color:#94a3b8;font-size:12.5px}
+.st{font-size:12px;border-radius:999px;padding:3px 9px;flex:none}.st.y{background:#14532d;color:#86efac}.st.n{background:#3f1d1d;color:#fca5a5}
+button{font:inherit;border:0;border-radius:10px;padding:9px 13px;background:#334155;color:#fff;flex:none}.go{background:#2563eb}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;background:#0b1222;border-top:1px solid #1e293b}.bar button{flex:1;padding:13px}
+.note{margin:6px 16px;padding:10px 12px;border-radius:12px;background:#172554;color:#bfdbfe;font-size:13px}
+.no{margin:0 12px 6px;padding:9px 12px;border-radius:12px;background:#1a1f2e;border:1px dashed #334155}.no b{display:block}.no span{color:#94a3b8;font-size:12.5px}
+#flowMsg{display:none}
+html.light body{background:#f8fafc;color:#0f172a}html.light .sub,html.light h2,html.light .wh,html.light .no span{color:#475569}html.light .meter{background:#e2e8f0}html.light .it{background:#fff;box-shadow:0 1px 2px #0001}html.light .no{background:#f1f5f9;border-color:#cbd5e1}html.light button{background:#e2e8f0;color:#0f172a}html.light .go{background:#2563eb;color:#fff}html.light .bar{background:#fff;border-top-color:#e2e8f0}html.light .note{background:#dbeafe;color:#1e3a8a}html.light .st.y{background:#dcfce7;color:#166534}html.light .st.n{background:#fee2e2;color:#991b1b}
+.cnt{font-weight:400;text-transform:none;letter-spacing:0}
+</style></head><body>
+<header><h1>Permissions</h1><div class="sub" id="sub">Loading…</div></header>
+<div class="meter"><i id="meter" style="width:0"></i></div>
+<div class="note" id="flowMsg" role="status" aria-live="polite"></div>
+<h2>Permissions <span class="cnt" id="rtN"></span></h2><div id="rt"></div>
+<h2>Special access <span class="cnt" id="spN"></span></h2><div id="sp"></div>
+<div class="note" id="restricted">On Android 13 and later, if Wonder Assistant was installed from a file rather than a store, Android may grey out <b>Voice navigation (accessibility)</b> and <b>Notification reader</b>. Open <b>App settings → ⋮ → Allow restricted settings</b>, then come back and tap Grant again.</div>
+<h2>What Android doesn't allow (any app, without root)</h2><div id="no"></div>
+<div class="bar"><button id="close">Close</button><button class="go" id="full">Give full access</button></div>
+<script src="ios15.js"></script>
+<script src="vaultls.js"></script><script src="abilities.js"></script>
+<script>
+(function () {
+  if (/light=1/.test(location.search)) document.documentElement.classList.add('light');
+  var N = window.PermNative, $ = function (i) { return document.getElementById(i); }, cur = null;
+  function J(s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function row(p) {
+    return '<div class="it' + (p.key === cur ? ' cur' : '') + '" id="p_' + p.key + '"><div class="t"><div class="nm">' + esc(p.label) + '</div><div class="wh">' + esc(p.what) + '</div></div>' +
+      (p.granted ? '<span class="st y" aria-label="' + esc(p.label) + ' is granted">Granted ✓</span>' : '<span class="st n">Not granted</span><button class="go" data-k="' + p.key + '" aria-label="Grant ' + esc(p.label) + '">Grant</button>') + '</div>';
+  }
+  function render() {
+    var d = J(N.perms(), { list: [] }), rt = '', sp = '';
+    // missing ones first, so what still needs doing is at the top
+    var L = d.list.slice().sort(function (a, b) { return (a.granted ? 1 : 0) - (b.granted ? 1 : 0); }), nr = [0, 0], ns = [0, 0];
+    L.forEach(function (p) { if (p.type === 'runtime') { rt += row(p); nr[1]++; if (p.granted) nr[0]++; } else { sp += row(p); ns[1]++; if (p.granted) ns[0]++; } });
+    $('rt').innerHTML = rt; $('sp').innerHTML = sp; $('rtN').textContent = '· ' + nr[0] + '/' + nr[1]; $('spN').textContent = '· ' + ns[0] + '/' + ns[1];
+    $('sub').textContent = d.granted + ' of ' + d.total + ' granted' + (d.granted === d.total ? ' — Wonder Assistant has full access.' : '. Tap Grant, or Give full access to go through them all.');
+    $('meter').style.width = Math.round(100 * d.granted / Math.max(1, d.total)) + '%';
+    $('full').textContent = d.granted === d.total ? 'All granted ✓' : 'Give full access';
+    if (cur) { var el = $('p_' + cur); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
+  }
+  function limits() {
+    var L = (window.PPAbilities && PPAbilities.LIMITS) || [];
+    $('no').innerHTML = L.map(function (x) { return '<div class="no"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) { cur = k; N.grant(k); return; }
+    if (e.target.id === 'full') { $('flowMsg').style.display = 'block'; $('flowMsg').textContent = 'Going through each missing permission. Grant it, then come back here (Back) and I\u2019ll open the next one.'; N.startFlow(); }
+    if (e.target.id === 'close') N.close();
+  });
+  window.PM = {
+    render: render,
+    step: function (k) { cur = k; $('flowMsg').style.display = 'block'; $('flowMsg').textContent = 'Full access: next is \u201c' + (($('p_' + k) || {}).querySelector ? $('p_' + k).querySelector('.nm').textContent : k) + '\u201d. Grant it, then come back.'; render(); },
+    done: function (g, t) { cur = null; render(); $('flowMsg').style.display = 'block'; $('flowMsg').textContent = g === t ? 'Done: Wonder Assistant has everything Android allows.' : 'Done: ' + g + ' of ' + t + ' granted. Anything you skipped can be granted here later.'; }
+  };
+  if (/flow=1/.test(location.search)) { $('flowMsg').style.display = 'block'; $('flowMsg').textContent = 'Giving Wonder Assistant full access: I\u2019ll open each missing permission in turn.'; }
+  if (N.sdk() < 33) $('restricted').style.display = 'none';
+  render(); limits();
+})();
+</script>
+</body></html>
