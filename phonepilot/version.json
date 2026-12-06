@@ -1,10 +1,10 @@
 {
-  "versionCode": 24,
-  "versionName": "2.13",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.13.apk",
-  "apkSha256": "07c332d7d6b50b0d4b493f83b909e6f8868615e8431f20fa28704c1abbdca97f",
-  "apkSize": 22578571,
-  "notes": "Polish: a simple welcome card explains your own cloud key and the offline models; friendlier cloud setup (advanced settings tucked away, a hint when a key looks like another service's, clear messages for a wrong key or no internet); clearer download messages and a confirm before deleting a model; TalkBack labels everywhere and better contrast; works on small screens, in landscape and with large fonts; no background work while the app is hidden.",
+  "versionCode": 25,
+  "versionName": "2.14",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.14.apk",
+  "apkSha256": "58601bd75929676680f93309d269bd48c50de1016ccca239750756026fb70c67",
+  "apkSize": 22611404,
+  "notes": "Use what's on your screen (opt-in): ask \"what's on my screen\", \"summarize this\", \"read this to me\" or \"reply to this\" and Wonder reads the app you're in (only when you ask; passwords, PINs, codes and card numbers are hidden; nothing saved). \"Open Settings and tell me my Android version\": opens the app, reads it and answers. Replies are put in the text box only after you confirm, never sent. Better listening: on-device speech recognition when available, retries when it didn't catch you, a live level meter, haptics, tunable pause length, a quick sound for slower answers, and a new quick & natural voice.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
