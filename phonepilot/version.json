@@ -1,10 +1,10 @@
 {
-  "versionCode": 25,
-  "versionName": "2.14",
-  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.14.apk",
-  "apkSha256": "58601bd75929676680f93309d269bd48c50de1016ccca239750756026fb70c67",
-  "apkSize": 22611404,
-  "notes": "Use what's on your screen (opt-in): ask \"what's on my screen\", \"summarize this\", \"read this to me\" or \"reply to this\" and Wonder reads the app you're in (only when you ask; passwords, PINs, codes and card numbers are hidden; nothing saved). \"Open Settings and tell me my Android version\": opens the app, reads it and answers. Replies are put in the text box only after you confirm, never sent. Better listening: on-device speech recognition when available, retries when it didn't catch you, a live level meter, haptics, tunable pause length, a quick sound for slower answers, and a new quick & natural voice.",
+  "versionCode": 26,
+  "versionName": "2.15",
+  "apkUrl": "https://ryankollar0.github.io/-Fourfold-fury/phonepilot/WonderAssistant-2.15.apk",
+  "apkSha256": "bd6eda32747b997f9e14a41a6e0a90dc985c617379ae2e49b30e89dbde8b4d43",
+  "apkSize": 22619660,
+  "notes": "2.15: Much better background listening. \"Hey Wonder\" / \"Hey Pilot\" now uses a small on-device wake detector that runs with the screen off: no beeps, no recognizer restarts, low battery use, audio never leaves the phone and nothing is recorded. New Background listening card (engine, sensitivity, screen-off, restart after reboot, battery exemption, phone-maker tips). Notification has Pause 1 h and Stop. Gives the mic back during calls and when another app records.",
   "minVersionCode": 1,
   "certSha256": "271f64de7907d4895473fec20470b23e20fe121425decf468160393e453d34a9"
 }
