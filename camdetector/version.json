@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
+  "versionCode": 4,
+  "versionName": "1.3",
   "apk": "https://ryankollar0.github.io/-Fourfold-fury/camdetector/CameraDetector.apk",
-  "sha256": "700cc89d301044efc95b27d487f4d6bb148c15c95a467718877f06f1b08c4ac2",
-  "notes": "Camera Detector 1.2 - more accurate and fewer false alarms. Network scan: smarter camera fingerprinting (maker MAC list, RTSP/ONVIF/camera-URL probes, confidence per device with reasons). Lens finder: only small, round, steady, non-blinking glints that move with the scene; glare and screens ignored; sensitivity setting. IR check: adaptive and steadier. Magnetic meter: auto-calibration, drift-proof. New overall LIKELY / POSSIBLE / UNLIKELY score. Adds in-app updates."
+  "sha256": "2fc4f414fba43f56224baed2321b249c5fdec6ebd12060e004fb1fdaa19da9f5",
+  "notes": "Camera Detector 1.3 - the biggest accuracy upgrade yet. New guided room sweep with a room report. Lens finder flash strobe: real lens reflections blink with the flash, LEDs and lamps are thrown out. Camera hotspot and Bluetooth detection (camera brands, Tuya/ESP32 modules) with a hotter/colder finder. All tools feed one combined score with reasons. New modern dark design. No app can find every camera - always look too."
 }
