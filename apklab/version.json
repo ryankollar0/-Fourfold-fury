@@ -1,0 +1,7 @@
+{
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apk": "https://ryankollar0.github.io/-Fourfold-fury/apklab/APKLab.apk",
+  "sha256": "d2ec9de37be0cdb4a939d2e433100f6850013b094fccdeb3fea668edc9d9421e",
+  "notes": "APK Lab 1.2: in-app auto-update. The app checks for new versions when it opens (at most every 6 hours) and has a \"Check for updates\" button on the home screen. Updates are verified (SHA-256) before installing and never interrupt a running decompile or rebuild."
+}
