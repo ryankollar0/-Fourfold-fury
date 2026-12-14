@@ -1,0 +1,7 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apk": "https://ryankollar0.github.io/-Fourfold-fury/pocketflipper/PocketFlipper.apk",
+  "sha256": "106aa0dfe1b3159b1a01fc9fcddfc34263bb9ca60761ff4c456fbe60c59396ec",
+  "notes": "In-app auto-update: checks GitHub Pages on launch (every 6 hours) and from Settings. Download verifies SHA-256 before install."
+}
