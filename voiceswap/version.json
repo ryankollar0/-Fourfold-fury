@@ -1,0 +1,7 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apk": "https://ryankollar0.github.io/-Fourfold-fury/voiceswap/VoiceSwap.apk",
+  "sha256": "7aeaae9a55afad06f9337871ee2ad4ed7415f213eed5054aea31f09359c66406",
+  "notes": "VoiceSwap 1.1 - the app can now update itself. It checks for new versions when it opens and from the new Check for updates button on the start screen. An update never pops up during a call - it waits until the call ends."
+}
