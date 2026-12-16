@@ -1,0 +1,7 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0",
+  "apk": "https://ryankollar0.github.io/-Fourfold-fury/kollarai/KollarAI.apk",
+  "sha256": "3e71cfc4ea277612e007b72bd7b6b634bf63e2258f9bbd4ca74d26677b89f099",
+  "notes": "Kollar AI 1.0 - a new AI chat app with your own key (xAI Grok, OpenAI, Claude, Gemini, OpenRouter or your own server). Streaming chat, web search with sources, photo and PDF understanding, image creation, voice chat, memory, Think mode, and a Studio that makes complete games and apps you can play, tweak and export as Android apps."
+}
