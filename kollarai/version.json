@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
+  "versionCode": 4,
+  "versionName": "1.3",
   "apk": "https://ryankollar0.github.io/-Fourfold-fury/kollarai/KollarAI.apk",
-  "sha256": "4e3fae8c51798180da2d18915d9547ed824273c90ffd5b105b79c26be222cec4",
-  "notes": "Kollar AI 1.2 - now works without an AI key: chat, answers with web results, voice, on-phone drawings, and a built-in creator for games, apps and 3D apps. Optional free offline brain (small Qwen2.5 model, one-time download, runs on your phone). Cloud keys are now optional."
+  "sha256": "54144b219125eee3609b23823b1141be02e72c2668427f57708719a4ed886ce8",
+  "notes": "Kollar AI 1.3 - more accurate answers and a more flexible creator, still with no API key. Answers are now written from the web results (the matching answer first, sources shown), and it says so when the results don't answer instead of guessing. The built-in creator makes many more kinds: quizzes and flashcards on a topic, music pad / drum machine / piano, virtual pet, tic tac toe, connect four, blackjack, choose-your-own-adventure stories, recipe books, logs and trackers, decision wheels, websites, custom catch/dodge games, 3D solar system and 3D scenes. It tells you which of your details it used, and more follow-up changes work. With the offline brain on, it can write quiz questions on other topics and custom pages, which are test-run before you see them."
 }
