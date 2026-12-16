@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "apk": "https://ryankollar0.github.io/-Fourfold-fury/kollarai/KollarAI.apk",
-  "sha256": "ba37f45d2d9086a6ff918bedff1f154b084029d0a9dbf8a8826ce3fcb93f5ecb",
-  "notes": "Kollar AI 1.1 - 3D apps: ask for a 3D app, 3D scene, viewer, room planner, configurator, 3D modeling tool, 3D data view or 3D gallery and Kollar AI builds a real interactive 3D app with Three.js (touch orbit, pan and zoom, lighting, controls, saved state). New built-in Room Planner 3D example that works without a key, 3D app prompt ideas in the Studio, and exported 3D apps now always include Three.js. 3D game requests still make games."
+  "sha256": "4e3fae8c51798180da2d18915d9547ed824273c90ffd5b105b79c26be222cec4",
+  "notes": "Kollar AI 1.2 - now works without an AI key: chat, answers with web results, voice, on-phone drawings, and a built-in creator for games, apps and 3D apps. Optional free offline brain (small Qwen2.5 model, one-time download, runs on your phone). Cloud keys are now optional."
 }
