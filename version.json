@@ -1,12 +1,12 @@
 {
-  "versionCode": 18,
-  "versionName": "3.15",
-  "webVersion": 18,
+  "versionCode": 19,
+  "versionName": "3.16",
+  "webVersion": 19,
   "minVersionCode": 4,
   "indexUrl": "index.html",
-  "sha256": "934cdd5c06752ccd6f93c242c5637ccb35ec0443554479fc8dbbf520deec01ce",
-  "apkUrl": "FourfoldFury-3.15.apk",
-  "apkSha256": "277cf7f241da8290528bd206f5ec6022b69198f69b239c21d53a2cc286f1e92d",
-  "notes": "v3.15: Ferrakar, the Veinfather — God of Metal and Earth. e_lord reworked with a stone-and-forged-metal model, Anvil Strike, Forgehide, Anvilquake, and a metallic forge voice. Numbers unchanged.",
-  "published": "2026-11-10T04:44:04.836Z"
+  "sha256": "e4700107bef2b15d43a6e53ca4c49127f5057ce1dfbf34408e307c9b42c010bd",
+  "apkUrl": "FourfoldFury-3.16.apk",
+  "apkSha256": "7dd9f99be2d13d419430fcfe22fb209a9036d94e51f9f35b07d0259bde6b1f4a",
+  "notes": "v3.16: Complex HD models & graphics overhaul (Loop-subdivided skinned bodies, sculpted scales/fur/armor detail, PBR UVs, upgraded arenas, war map, temples, lighting, and regenerated icons)",
+  "published": "2026-12-26T22:42:39.322Z"
 }
