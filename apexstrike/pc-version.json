@@ -1,8 +1,8 @@
 {
-  "versionCode": 10,
-  "versionName": "1.2.7",
-  "zipUrl": "ApexStrike-PC-1.2.7.zip",
-  "zipSha256": "2a525a535cc99f048a7b3b4c1f354e1debbf54ca1e281ae0bd8e63c336304621",
+  "versionCode": 11,
+  "versionName": "1.2.8",
+  "zipUrl": "ApexStrike-PC-1.2.8.zip",
+  "zipSha256": "29874725a8e2d84882c68978579b1dd7300b0dac078114f1413042d24d7e3735",
   "playUrl": "play/",
-  "notes": "v1.2.7 PC Port: Full mouse + keyboard (Pointer Lock), PC controller support, portable Windows ApexStrike.exe, and instant browser play"
+  "notes": "v1.2.8 PC Port: Full phone HD Bryan_HD.glb and Ultra PBR models at all distances with instant in-place upgrade"
 }
