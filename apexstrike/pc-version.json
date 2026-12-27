@@ -1,0 +1,8 @@
+{
+  "versionCode": 10,
+  "versionName": "1.2.7",
+  "zipUrl": "ApexStrike-PC-1.2.7.zip",
+  "zipSha256": "2a525a535cc99f048a7b3b4c1f354e1debbf54ca1e281ae0bd8e63c336304621",
+  "playUrl": "play/",
+  "notes": "v1.2.7 PC Port: Full mouse + keyboard (Pointer Lock), PC controller support, portable Windows ApexStrike.exe, and instant browser play"
+}
