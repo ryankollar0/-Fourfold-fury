@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.2.4",
-  "apkUrl": "ApexStrike-1.2.4.apk",
-  "apkSha256": "c4f3e3b4d8d249333854f742114eeefccf2c09c6a684402574a5d2a5577dbf6f",
-  "notes": "v1.2.4: Built-in in-app auto-update with Check Updates button, plus all v1.2.3 phone controls, Auto-Fire, Aim Assist, and Bryan"
+  "versionCode": 8,
+  "versionName": "1.2.5",
+  "apkUrl": "ApexStrike-1.2.5.apk",
+  "apkSha256": "8493478ebb5c2e0bc86ff676e3471869f8960ff975c78a709116e43c3ce71670",
+  "notes": "v1.2.5: Full Bluetooth/USB controller support with twin-stick controls, triggers, auto-hiding touch HUD, and Invert Y-Axis, plus built-in auto-update"
 }
