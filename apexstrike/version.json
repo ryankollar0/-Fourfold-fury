@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.2.7",
-  "apkUrl": "ApexStrike-1.2.7.apk",
-  "apkSha256": "7be5827fb2191f38ad942f7bac39af74ab495c599a908d74aa65882bc37c938a",
-  "notes": "v1.2.7: Eliminated Bluetooth controller input lag with zero-queue native polling, snappier deadzones/hair triggers/turn speed, and much faster startup & instant Play/Restart"
+  "versionCode": 12,
+  "versionName": "1.2.9",
+  "apkUrl": "ApexStrike-1.2.9.apk",
+  "apkSha256": "4b8dc561480ecb71a9c3f11cc0ceea33576b0b73746b6c95b33d295276b2e40a",
+  "notes": "v1.2.9: Ultra-fast startup & loading (~0.4s phone / ~0.6s PC Ultra), zero-queue Bluetooth controls, and full HD Bryan models"
 }

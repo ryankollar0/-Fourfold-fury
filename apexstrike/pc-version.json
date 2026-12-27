@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.2.8",
-  "zipUrl": "ApexStrike-PC-1.2.8.zip",
-  "zipSha256": "29874725a8e2d84882c68978579b1dd7300b0dac078114f1413042d24d7e3735",
+  "versionCode": 12,
+  "versionName": "1.2.9",
+  "zipUrl": "ApexStrike-PC-1.2.9.zip",
+  "zipSha256": "6fe180ca82ec9aca2b7c97687416ec7d6c0ab846e3d98ac69327e30318a9885b",
   "playUrl": "play/",
-  "notes": "v1.2.8 PC Port: Full phone HD Bryan_HD.glb and Ultra PBR models at all distances with instant in-place upgrade"
+  "notes": "v1.2.9 PC Port: 65x faster Ultra startup (~0.6s), full phone HD Bryan_HD.glb models at all distances, mouse/keyboard Pointer Lock & controller support"
 }
