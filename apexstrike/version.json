@@ -1,1 +1,7 @@
-{"versionCode":5,"versionName":"1.2.2","apkUrl":"https://ryankollar0.github.io/-Fourfold-fury/apexstrike/ApexStrike-1.2.2.apk","sha256":"b77fb9bcc5fcb56d4af40a3f62828f9e7ed0c8020449f4ef9a8de2aab5c3f570"}
+{
+  "versionCode": 6,
+  "versionName": "1.2.3",
+  "apkUrl": "ApexStrike-1.2.3.apk",
+  "apkSha256": "c392a461c1ac53258295f15cdfb1fbb8550899c3cb7c5785eff95ddcc5adcafe",
+  "notes": "v1.2.3: Easier phone controls with floating joystick, Auto-Fire, Aim Assist, Fire drag-to-aim, tap-toggle ADS, Auto-Reload, and Easy difficulty"
+}
