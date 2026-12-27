@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.2.6",
-  "apkUrl": "ApexStrike-1.2.6.apk",
-  "apkSha256": "782d6938dac54b5e05e6491862b400d7bd7ef8cff1373628e41249bf4b8afe9f",
-  "notes": "v1.2.6: Fixed camera-relative movement at all angles, perfected Android controller axes/deadzones/aim curve, smooth multi-touch & wall/crate sliding"
+  "versionCode": 10,
+  "versionName": "1.2.7",
+  "apkUrl": "ApexStrike-1.2.7.apk",
+  "apkSha256": "7be5827fb2191f38ad942f7bac39af74ab495c599a908d74aa65882bc37c938a",
+  "notes": "v1.2.7: Eliminated Bluetooth controller input lag with zero-queue native polling, snappier deadzones/hair triggers/turn speed, and much faster startup & instant Play/Restart"
 }
